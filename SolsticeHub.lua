@@ -98,7 +98,7 @@ local function __Init_ExecutorPolyfills()
     end
 
     local warnCooldowns = {}
-    env.__SolsticeWarnOnce = function(tag, msg, cooldownSec)
+    env.__RealKidWarnOnce = function(tag, msg, cooldownSec)
         local key = tostring(tag or "general")
         local now = os.clock()
         local cd = tonumber(cooldownSec) or 20
@@ -109,7 +109,7 @@ local function __Init_ExecutorPolyfills()
     end
 
     local notifyCooldowns = {}
-    env.__SolsticeNotify = function(title, text, duration, rateKey, cooldownSec)
+    env.__RealKidNotify = function(title, text, duration, rateKey, cooldownSec)
         if rateKey then
             local now = os.clock()
             local cd = tonumber(cooldownSec) or 15
@@ -118,14 +118,14 @@ local function __Init_ExecutorPolyfills()
             end
             notifyCooldowns[rateKey] = now
         end
-        if type(env.__SolsticeNotifyImpl) == "function" then
-            pcall(env.__SolsticeNotifyImpl, title, text, duration)
+        if type(env.__RealKidNotifyImpl) == "function" then
+            pcall(env.__RealKidNotifyImpl, title, text, duration)
             return true
         end
         return false
     end
 
-    env.__SolsticeHttpRequest = function(url, timeoutSec)
+    env.__RealKidHttpRequest = function(url, timeoutSec)
         local timeout = tonumber(timeoutSec) or 8
         if type(reqFn) == "function" then
             local ok, res = pcall(reqFn, { Url = url, Method = "GET", Timeout = timeout })
@@ -152,7 +152,7 @@ local function __Init_ExecutorPolyfills()
         return false, tostring(body)
     end
 
-    env.__SolsticeQueueOnTeleport = function(payload)
+    env.__RealKidQueueOnTeleport = function(payload)
         local queueFn = (type(syn) == "table" and type(syn.queue_on_teleport) == "function" and syn.queue_on_teleport)
             or (type(fluxus) == "table" and type(fluxus.queue_on_teleport) == "function" and fluxus.queue_on_teleport)
             or (type(queue_on_teleport) == "function" and queue_on_teleport)
@@ -163,19 +163,19 @@ local function __Init_ExecutorPolyfills()
             if ok then
                 return true
             end
-            env.__SolsticeWarnOnce("queue_err", "queue_on_teleport lỗi: " .. tostring(err), 20)
+            env.__RealKidWarnOnce("queue_err", "queue_on_teleport lỗi: " .. tostring(err), 20)
             return false
         end
-        env.__SolsticeWarnOnce("queue_missing", "Executor không hỗ trợ queue_on_teleport.", 30)
+        env.__RealKidWarnOnce("queue_missing", "Executor không hỗ trợ queue_on_teleport.", 30)
         return false
     end
 
-    env.__SolsticeFetchRobloxPublicServers = function(placeId, mode)
+    env.__RealKidFetchRobloxPublicServers = function(placeId, mode)
         local pid = tostring(placeId or game.PlaceId)
         local url = "https://games.roblox.com/v1/games/" .. pid .. "/servers/Public?sortOrder=Asc&limit=100"
-        local ok, body = env.__SolsticeHttpRequest(url, 8)
+        local ok, body = env.__RealKidHttpRequest(url, 8)
         if not ok or type(body) ~= "string" or body == "" then
-            env.__SolsticeWarnOnce("rblx_pub_http", "Roblox Public API fallback lỗi: " .. tostring(body), 20)
+            env.__RealKidWarnOnce("rblx_pub_http", "Roblox Public API fallback lỗi: " .. tostring(body), 20)
             return {}
         end
         local httpService = game:GetService("HttpService")
@@ -453,7 +453,7 @@ end
 
 function Library:CreateWindow(o)
 	o = o or {}
-	local name = o.Name or "solsticeHub"
+	local name = o.Name or "SolsticeHub"
 	local subtitle = o.Subtitle or "premium"
 	local themePair = Library.Themes[o.Theme or "Solstice"] or Library.Themes.Solstice
 	local accent = themePair[1]
@@ -467,9 +467,9 @@ function Library:CreateWindow(o)
 	end
 
 	local env = (getgenv and getgenv()) or _G
-	if env.__solsticeHub then
+	if env.__realkidHub then
 		pcall(function()
-			env.__solsticeHub:Destroy()
+			env.__realkidHub:Destroy()
 		end)
 	end
 
@@ -485,7 +485,7 @@ function Library:CreateWindow(o)
 		IsMobile = isTouchDevice,
 		ThemeName = o.Theme or "Solstice",
 	}
-	env.__solsticeHub = Window
+	env.__realkidHub = Window
 	table.insert(Library.Windows, Window)
 
 	local function connect(signal, fn)
@@ -515,7 +515,7 @@ function Library:CreateWindow(o)
 
 	local W, H = 629, 359
 	local preferredScale = isTouchDevice and 0.85 or 1.25
-	local scaleConfigPath = isTouchDevice and "SolsticeUi/MobileScale.txt" or "SolsticeUi/PCScale.txt"
+	local scaleConfigPath = isTouchDevice and "RealKidUi/MobileScale.txt" or "RealKidUi/PCScale.txt"
 	if isfile and readfile and isfile(scaleConfigPath) then
 		local ok, savedScale = pcall(readfile, scaleConfigPath)
 		savedScale = ok and tonumber(savedScale)
@@ -537,7 +537,6 @@ function Library:CreateWindow(o)
 		Parent = gui,
 	})
 	corner(holder, 14)
-	-- Liquid glass background sheen
 	new("UIGradient", {
 		Rotation = 135,
 		Color = ColorSequence.new({
@@ -552,7 +551,6 @@ function Library:CreateWindow(o)
 		}),
 		Parent = holder,
 	})
-	-- Animated white flowing border around menu
 	local holderStroke = stroke(holder, Color3.new(1, 1, 1), 0, 1.8)
 	local holderBorderGrad = new("UIGradient", {
 		Color = ColorSequence.new({
@@ -1415,7 +1413,6 @@ function Library:CreateWindow(o)
 		Rotation = 45,
 		Parent = fabStroke,
 	})
-	-- Tiny constellation menu icon
 	local constellation = new("Frame", {
 		Name = "ConstellationIcon",
 		Size = UDim2.fromScale(1, 1),
@@ -1645,8 +1642,8 @@ function Library:CreateWindow(o)
 		end
 		stopEffect()
 		gui:Destroy()
-		if env.__solsticeHub == Window then
-			env.__solsticeHub = nil
+		if env.__realkidHub == Window then
+			env.__realkidHub = nil
 		end
 	end
 
@@ -1700,7 +1697,7 @@ function Library:CreateWindow(o)
 		local viewport = workspace.CurrentCamera.ViewportSize
 		preferredScale = mainScale.Scale / (isTouchDevice and 1 or math.min(1, viewport.X / 1280, viewport.Y / 720))
 		if writefile then local ok, err = pcall(function()
-			if isfolder and makefolder and not isfolder("SolsticeUi") then makefolder("SolsticeUi") end
+			if isfolder and makefolder and not isfolder("RealKidUi") then makefolder("RealKidUi") end
 			writefile(scaleConfigPath, tostring(preferredScale))
 		end); if not ok then warn("[Solstice UI] Save scale failed", err) end end
 	end)
@@ -1719,7 +1716,6 @@ function Library:CreateWindow(o)
 				BackgroundColor3 = fillAccent and Color3.fromRGB(255, 255, 255) or Theme.Element,
 				BackgroundTransparency = fillAccent and 0.14 or 0.45,
 				BorderSizePixel = 0,
-				ClipsDescendants = true,
 				LayoutOrder = nextOrder(),
 				Parent = parent,
 			})
@@ -1776,6 +1772,16 @@ function Library:CreateWindow(o)
 			local restTrans = base or (isAccent and 0.14 or 0.45)
 			local hoverTrans = isAccent and 0.02 or 0.62
 			local pressTrans = isAccent and 0 or 0.48
+			local shimmerLayer = new("Frame", {
+				Name = "ShimmerLayer",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				ClipsDescendants = true,
+				ZIndex = 1,
+				Parent = f,
+			})
+			corner(shimmerLayer, 9)
 			local shimmer = new("Frame", {
 				Name = "WhiteShimmer",
 				Position = UDim2.new(-0.35, 0, 0, 0),
@@ -1785,7 +1791,7 @@ function Library:CreateWindow(o)
 				BorderSizePixel = 0,
 				ZIndex = 1,
 				Visible = false,
-				Parent = f,
+				Parent = shimmerLayer,
 			})
 			new("UIGradient", {
 				Transparency = NumberSequence.new({
@@ -1893,7 +1899,7 @@ function Library:CreateWindow(o)
 		function api:AddParagraph(o2)
 			local frame = elementFrame(0)
 			frame.AutomaticSize = Enum.AutomaticSize.Y
-			frame:SetAttribute("SolsticeParagraphText", o2.Text or "")
+			frame:SetAttribute("RealKidParagraphText", o2.Text or "")
 			pad(frame, 12, 8, 12, 8)
 			new("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder, Parent = frame })
 			label({ Text = o2.Title or "", Font = Theme.FontBold, TextSize = 13, TextWrapped = true,
@@ -5776,8 +5782,8 @@ local function __Load_RedzV5()
             local an = function() return z(`{ah}/Icons.lua`, am) end
             local ao, ap = pcall(function()
                 local env = type(getgenv) == "function" and getgenv() or _G
-                if type(env.__SolsticeHttpRequest) == "function" then
-                    local ok, body = env.__SolsticeHttpRequest(al, 5)
+                if type(env.__RealKidHttpRequest) == "function" then
+                    local ok, body = env.__RealKidHttpRequest(al, 5)
                     if ok and type(body) == "string" then
                         am = body
                     end
@@ -5998,14 +6004,14 @@ local function __Init_SilentAimHook()
         end
         local hookEnv = getgenv()
         local isRealExecutor = type(identifyexecutor) == "function" and tostring(identifyexecutor()):lower() == "real"
-        local oldNamecall = hookEnv.SolsticeOriginalNamecall or mt.__namecall
+        local oldNamecall = hookEnv.RealKidOriginalNamecall or mt.__namecall
         if isRealExecutor then
             oldNamecall = function(self, ...)
                 return self[getnamecallmethod()](self, ...)
             end
         end
-        if isRealExecutor or not hookEnv.SolsticeOriginalNamecall then
-            hookEnv.SolsticeOriginalNamecall = oldNamecall
+        if isRealExecutor or not hookEnv.RealKidOriginalNamecall then
+            hookEnv.RealKidOriginalNamecall = oldNamecall
         end
         setreadonly(mt, false)
         local function onNamecall(self, ...)
@@ -6462,12 +6468,12 @@ end
 
 function RK.Plain_Inv_GetInventory(forceRefresh)
     local env = getgenv()
-    local cached = env.SolsticeInventoryCache
+    local cached = env.RealKidInventoryCache
     if not forceRefresh and type(cached) == "table" and type(cached.Items) == "table" and type(cached.ByName) == "table" and type(cached.ByType) == "table" and type(cached.Materials) == "table" and (tick() - (cached.Time or 0)) < 3 then
         return cached.Items
     end
     local ok, snapshot = pcall(function()
-        local modules = env.SolsticeInventoryModules
+        local modules = env.RealKidInventoryModules
         if type(modules) ~= "table" then
             local rs = game:GetService("ReplicatedStorage")
             modules = {
@@ -6475,7 +6481,7 @@ function RK.Plain_Inv_GetInventory(forceRefresh)
                 Config = require(rs.ItemConfig),
                 Keys = require(rs.ItemReplicationService.KEYS),
             }
-            env.SolsticeInventoryModules = modules
+            env.RealKidInventoryModules = modules
         end
         local itemService = modules.Service
         local itemConfig = modules.Config
@@ -6485,8 +6491,8 @@ function RK.Plain_Inv_GetInventory(forceRefresh)
         local byName = {}
         local byType = {}
         local materials = {}
-        local metaCache = env.SolsticeItemMetaCache or {}
-        env.SolsticeItemMetaCache = metaCache
+        local metaCache = env.RealKidItemMetaCache or {}
+        env.RealKidItemMetaCache = metaCache
         local function readItemProp(propKey, entry)
             if not propKey then
                 return nil
@@ -6558,19 +6564,19 @@ function RK.Plain_Inv_GetInventory(forceRefresh)
     if not ok or type(snapshot) ~= "table" then
         return (type(cached) == "table" and type(cached.Items) == "table" and cached.Items) or {}
     end
-    env.SolsticeInventoryCache = snapshot
+    env.RealKidInventoryCache = snapshot
     return snapshot.Items
 end
 
 function RK.Plain_Inv_GetInventoryByType(itemType)
     GetInventory()
-    local cached = getgenv().SolsticeInventoryCache
+    local cached = getgenv().RealKidInventoryCache
     return (type(cached) == "table" and type(cached.ByType) == "table" and cached.ByType[itemType]) or {}
 end
 
 function RK.Plain_Inv_GetMaterialCount(materialName)
     GetInventory()
-    local cached = getgenv().SolsticeInventoryCache
+    local cached = getgenv().RealKidInventoryCache
     return (type(cached) == "table" and type(cached.Materials) == "table" and tonumber(cached.Materials[materialName])) or 0
 end
 
@@ -6579,7 +6585,7 @@ function RK.Plain_Inv_HasItem(itemName)
         return true
     end
     GetInventory()
-    local cached = getgenv().SolsticeInventoryCache
+    local cached = getgenv().RealKidInventoryCache
     return type(cached) == "table" and type(cached.ByName) == "table" and cached.ByName[itemName] ~= nil
 end
 
@@ -6623,10 +6629,10 @@ function RK.Plain_Perf_LowCpuMode()
     for _, inst in ipairs(game:GetDescendants()) do
         pcall(optimizeInstance, inst)
     end
-    if getgenv().SolsticeLowCpuConnection then
-        getgenv().SolsticeLowCpuConnection:Disconnect()
+    if getgenv().RealKidLowCpuConnection then
+        getgenv().RealKidLowCpuConnection:Disconnect()
     end
-    getgenv().SolsticeLowCpuConnection = game.DescendantAdded:Connect(function(inst)
+    getgenv().RealKidLowCpuConnection = game.DescendantAdded:Connect(function(inst)
         task.defer(pcall, optimizeInstance, inst)
     end)
     for _, effect in ipairs(lighting:GetChildren()) do
@@ -6673,17 +6679,17 @@ function RK.Hop_InitServerHopTab(__up)
         ctx.ref11 = 0
         if not arg1 then
             ctx.env = getgenv()
-            if ctx.env.SolsticeMenuHopOpening then
-                ctx.env = tick() - getgenv().SolsticeMenuHopOpening
+            if ctx.env.RealKidMenuHopOpening then
+                ctx.env = tick() - getgenv().RealKidMenuHopOpening
                 if ctx.env < 5 then
                     return
                 elseif not arg1 then
                     ctx.now = tick()
-                    getgenv().SolsticeMenuHopOpening = ctx.now
+                    getgenv().RealKidMenuHopOpening = ctx.now
                 end
             elseif not arg1 then
                 ctx.now = tick()
-                getgenv().SolsticeMenuHopOpening = ctx.now
+                getgenv().RealKidMenuHopOpening = ctx.now
             end
         end
         ctx.httpService = game:GetService("HttpService")
@@ -6762,17 +6768,17 @@ function RK.Hop_InitServerHopTab(__up)
             if ctx.ref54 then
                 ctx.env = ctx.berries
                 if ctx.env then
-                    if not isfolder("solstice_hop_data") then
-                        makefolder("solstice_hop_data")
+                    if not isfolder("realkid_hop_data") then
+                        makefolder("realkid_hop_data")
                     end
-                    ctx.now = "solstice_hop_data" .. "_" .. game:GetService("Players").LocalPlayer.Name
+                    ctx.now = "realkid_hop_data" .. "_" .. game:GetService("Players").LocalPlayer.Name
                     ctx.ref46 = ctx.now
                     if not isfolder(ctx.now) then
                         makefolder(ctx.ref46)
                     end
-                    ctx.solsticeHub = ctx.env:MakeWindow({ Title = "Solstice Hub", SubTitle = "Menu Hop", ScriptFolder = ctx.ref46 })
+                    ctx.realKidHub = ctx.env:MakeWindow({ Title = "Solstice Hub", SubTitle = "Menu Hop", ScriptFolder = ctx.ref46 })
                     ctx.hopInitServerHopTabHelper = RK.UI_HopInitServerHopTabHelper_2({
-                        { ctx.solsticeHub },
+                        { ctx.realKidHub },
                         { ctx.eSPBerries },
                         { ctx.ref22 },
                         { ctx.getCachedToken },
@@ -6936,7 +6942,7 @@ function RK.Hop_InitServerHopTab(__up)
                         { RK.RaceV4_Table },
                     })
                     ctx.autoHop = RK.UI_AutoHop({
-                        { ctx.solsticeHub },
+                        { ctx.realKidHub },
                         state.state29,
                         state.state30,
                         state.state28,
@@ -6945,7 +6951,7 @@ function RK.Hop_InitServerHopTab(__up)
                     ctx.pirateRaid_43 = RK.Raid_PirateRaid({
                         { ctx.ref27 },
                         state.state29,
-                        { ctx.solsticeHub },
+                        { ctx.realKidHub },
                         { ctx.serverHours_41 },
                         state.state30,
                         state.state28,
@@ -6955,7 +6961,7 @@ function RK.Hop_InitServerHopTab(__up)
                         state.state31,
                         { ctx.ref22 },
                     })
-                    ctx.tabAutoHop = ctx.solsticeHub:MakeTab({ Title = "Auto Hop" })
+                    ctx.tabAutoHop = ctx.realKidHub:MakeTab({ Title = "Auto Hop" })
                     ctx.tabAutoHop:AddSection("Auto Hop")
                     ctx.pinkPigBerry_58 = ctx.tabAutoHop
                     ctx.pinkPigBerry_58, ctx.redCherryBerry = ctx.pinkPigBerry_58.AddDropdown, ctx.pinkPigBerry_58
@@ -7009,7 +7015,7 @@ function RK.ServerHop_Table()
     if #GetInventory() == 0 then
         return nil
     end
-    ripIndraTitleCache = getgenv().SolsticeInventoryCache
+    ripIndraTitleCache = getgenv().RealKidInventoryCache
     local tmp = type(ripIndraTitleCache) == "table"
     if tmp then
         byName = ripIndraTitleCache.ByName
@@ -7674,7 +7680,7 @@ function RK.UI_InterfaceLanguage(ref89, ref90)
     end
 end
 
-function RK.UI_LastStatus(ref38, solsticeParagraphText, mainWindow)
+function RK.UI_LastStatus(ref38, realKidParagraphText, mainWindow)
     return function()
         local val, tmp, lastStatus, status, tmp2
         tmp, lastStatus = nil, nil
@@ -7689,7 +7695,7 @@ function RK.UI_LastStatus(ref38, solsticeParagraphText, mainWindow)
                         val = tmp
                     else
                         status = mainWindow.ChristmasTab.Status
-                        solsticeParagraphText(status, lastStatus)
+                        realKidParagraphText(status, lastStatus)
                         val = lastStatus
                     end
                 else
@@ -7722,7 +7728,7 @@ function RK.UI_LastStatus(ref38, solsticeParagraphText, mainWindow)
                                 continue
                             end
                             status = mainWindow.ChristmasTab.PresentStatus
-                            solsticeParagraphText(status, tmp)
+                            realKidParagraphText(status, tmp)
                             val2 = tmp
                             tmp = val
                             continue
@@ -7734,7 +7740,7 @@ function RK.UI_LastStatus(ref38, solsticeParagraphText, mainWindow)
                 if mainWindow.ChristmasTab.PresentStatus then
                     if lastStatus ~= val2 then
                         status = mainWindow.ChristmasTab.PresentStatus
-                        solsticeParagraphText(status, lastStatus)
+                        realKidParagraphText(status, lastStatus)
                         val2 = lastStatus
                     end
                 end
@@ -7746,7 +7752,7 @@ function RK.UI_LastStatus(ref38, solsticeParagraphText, mainWindow)
     end
 end
 
-function RK.UI_Task(solsticeParagraphText, dep2)
+function RK.UI_Task(realKidParagraphText, dep2)
     return function()
         local tbl, sort, farmToggleStates, tmp, tmp2
         while true do
@@ -7766,9 +7772,9 @@ function RK.UI_Task(solsticeParagraphText, dep2)
                 sort(tbl)
                 if #tbl > 0 then
                     sort = table.concat(tbl, "\n")
-                    solsticeParagraphText(dep2, "Đang Bật:\n" .. sort)
+                    realKidParagraphText(dep2, "Đang Bật:\n" .. sort)
                 else
-                    solsticeParagraphText(dep2, "🔴 Hiện tại không có chức năng nào được kích hoạt.")
+                    realKidParagraphText(dep2, "🔴 Hiện tại không có chức năng nào được kích hoạt.")
                 end
             else
                 return
@@ -7913,12 +7919,12 @@ function RK.UI_Handler6483(__up)
     end
 end
 
-function RK.UI_MainHelper(solsticeHubSave294, ref88)
+function RK.UI_MainHelper(realKidHubSave294, ref88)
     return function()
         local flags
         if writefile then
             flags = getgenv().Flags
-            writefile(solsticeHubSave294, ref88:JSONEncode(flags))
+            writefile(realKidHubSave294, ref88:JSONEncode(flags))
         end
     end
 end
@@ -9642,7 +9648,7 @@ function RK.Route_Sea1JungleZiplineRepair(__up)
         local _tfor_fn, _tfor_st, _tfor_var = {}, {}, {}
         local _C7 = { nil }
         local _C9 = { nil }
-        local val3, val4, solsticeInventoryModules, tmp, tmp2, env
+        local val3, val4, realKidInventoryModules, tmp, tmp2, env
         local numVal = tonumber(arg1)
         numVal = numVal or 190
         local val5 = math.clamp(numVal, 150, 340)
@@ -9695,8 +9701,8 @@ function RK.Route_Sea1JungleZiplineRepair(__up)
                             end
                             _C7[1] = val4
                             if val4 then
-                                solsticeInventoryModules = getgenv().SolsticeInventoryModules
-                                numVal = RK.Farm_ISEQUIPPED({ { solsticeInventoryModules }, _C7, { val5 }, _C9 })
+                                realKidInventoryModules = getgenv().RealKidInventoryModules
+                                numVal = RK.Farm_ISEQUIPPED({ { realKidInventoryModules }, _C7, { val5 }, _C9 })
                                 tmp, tmp2 = pcall(numVal)
                                 env = getgenv()
                                 if env.Flags.TweenSpeedV4 == val5 then
@@ -9752,8 +9758,8 @@ function RK.Route_Sea1JungleZiplineRepair(__up)
                     end
                     _C7[1] = val4
                     if val4 then
-                        solsticeInventoryModules = getgenv().SolsticeInventoryModules
-                        numVal = RK.Farm_ISEQUIPPED({ { solsticeInventoryModules }, _C7, { val5 }, _C9 })
+                        realKidInventoryModules = getgenv().RealKidInventoryModules
+                        numVal = RK.Farm_ISEQUIPPED({ { realKidInventoryModules }, _C7, { val5 }, _C9 })
                         tmp, tmp2 = pcall(numVal)
                         env = getgenv()
                         if env.Flags.TweenSpeedV4 == val5 then
@@ -9965,8 +9971,8 @@ function RK.Route_Sea1PirateVillageTavernBrawl(arg1)
     _G.SailBoats = arg1
     if arg1 == true and _G.AutoSeaEventWithFriend then
         local env = (type(getgenv) == "function" and getgenv()) or _G
-        if type(env.__SolsticeNotify) == "function" then
-            env.__SolsticeNotify("Auto Sail Boat", "Đang bật 'Sea Event With Friend' nên Auto Sail Boat tạm dừng. Tắt 'Sea Event With Friend' nếu muốn tự lái thuyền.", 6, "sail_friend_conflict", 10)
+        if type(env.__RealKidNotify) == "function" then
+            env.__RealKidNotify("Auto Sail Boat", "Đang bật 'Sea Event With Friend' nên Auto Sail Boat tạm dừng. Tắt 'Sea Event With Friend' nếu muốn tự lái thuyền.", 6, "sail_friend_conflict", 10)
         end
     end
 end
@@ -26190,7 +26196,7 @@ function RK.BonusMoment_Zipline(__up)
                                     targetCFrame = getrawmetatable(game)
                                     findFirstChild = targetCFrame.__namecall
                                     setreadonly(targetCFrame, false)
-                                    sourceEndpoint = getgenv().SolsticeOriginalNamecall
+                                    sourceEndpoint = getgenv().RealKidOriginalNamecall
                                     targetCFrame.__namecall = sourceEndpoint
                                     setreadonly(targetCFrame, true)
                                     val3 = targetCFrame
@@ -26214,7 +26220,7 @@ function RK.BonusMoment_Zipline(__up)
                                 pcall(tmp3)
                                 if val3 then
                                     findFirstChild = val3.__namecall
-                                    if findFirstChild == getgenv().SolsticeOriginalNamecall then
+                                    if findFirstChild == getgenv().RealKidOriginalNamecall then
                                         setreadonly(val3, false)
                                         val3.__namecall = targetCFrame
                                         setreadonly(val3, true)
@@ -26230,7 +26236,7 @@ function RK.BonusMoment_Zipline(__up)
                             targetCFrame = getrawmetatable(game)
                             findFirstChild = targetCFrame.__namecall
                             setreadonly(targetCFrame, false)
-                            sourceEndpoint = getgenv().SolsticeOriginalNamecall
+                            sourceEndpoint = getgenv().RealKidOriginalNamecall
                             targetCFrame.__namecall = sourceEndpoint
                             setreadonly(targetCFrame, true)
                             val3 = targetCFrame
@@ -26254,7 +26260,7 @@ function RK.BonusMoment_Zipline(__up)
                         pcall(tmp3)
                         if val3 then
                             findFirstChild = val3.__namecall
-                            if findFirstChild == getgenv().SolsticeOriginalNamecall then
+                            if findFirstChild == getgenv().RealKidOriginalNamecall then
                                 setreadonly(val3, false)
                                 val3.__namecall = targetCFrame
                                 setreadonly(val3, true)
@@ -26297,7 +26303,7 @@ function RK.BonusMoment_Zipline(__up)
                             targetCFrame = getrawmetatable(game)
                             findFirstChild = targetCFrame.__namecall
                             setreadonly(targetCFrame, false)
-                            sourceEndpoint = getgenv().SolsticeOriginalNamecall
+                            sourceEndpoint = getgenv().RealKidOriginalNamecall
                             targetCFrame.__namecall = sourceEndpoint
                             setreadonly(targetCFrame, true)
                             val3 = targetCFrame
@@ -26321,7 +26327,7 @@ function RK.BonusMoment_Zipline(__up)
                         pcall(tmp3)
                         if val3 then
                             findFirstChild = val3.__namecall
-                            if findFirstChild == getgenv().SolsticeOriginalNamecall then
+                            if findFirstChild == getgenv().RealKidOriginalNamecall then
                                 setreadonly(val3, false)
                                 val3.__namecall = targetCFrame
                                 setreadonly(val3, true)
@@ -26337,7 +26343,7 @@ function RK.BonusMoment_Zipline(__up)
                     targetCFrame = getrawmetatable(game)
                     findFirstChild = targetCFrame.__namecall
                     setreadonly(targetCFrame, false)
-                    sourceEndpoint = getgenv().SolsticeOriginalNamecall
+                    sourceEndpoint = getgenv().RealKidOriginalNamecall
                     targetCFrame.__namecall = sourceEndpoint
                     setreadonly(targetCFrame, true)
                     val3 = targetCFrame
@@ -26361,7 +26367,7 @@ function RK.BonusMoment_Zipline(__up)
                 pcall(tmp3)
                 if val3 then
                     findFirstChild = val3.__namecall
-                    if findFirstChild == getgenv().SolsticeOriginalNamecall then
+                    if findFirstChild == getgenv().RealKidOriginalNamecall then
                         setreadonly(val3, false)
                         val3.__namecall = targetCFrame
                         setreadonly(val3, true)
@@ -33338,12 +33344,12 @@ function RK.Sea1_InitBonusMomentHandlers(__up)
     end
 end
 
-function RK.SwordQuest_AutoCDKFully(solsticeParagraphText)
+function RK.SwordQuest_AutoCDKFully(realKidParagraphText)
     return function(arg1)
         local tmp
         local instance = arg1.Instance
         instance, tmp = instance.GetAttribute, instance
-        instance = instance(tmp, "SolsticeParagraphText")
+        instance = instance(tmp, "RealKidParagraphText")
         if instance == "Đã có Cursed Dual Katana." then
             return
         else
@@ -33356,7 +33362,7 @@ function RK.SwordQuest_AutoCDKFully(solsticeParagraphText)
             else
                 tmp = "Đã tắt cả ba chế độ CDK."
             end
-            solsticeParagraphText(arg1, tmp)
+            realKidParagraphText(arg1, tmp)
             return
         end
     end
@@ -35758,8 +35764,8 @@ function RK.SeaEvent_SailBoatHydra(__up)
                         local ok, err = pcall(RK.SeaEvent_SailBoatHydra_2({ stateCell2, stateCell3 }))
                         if not ok then
                             local env = (type(getgenv) == "function" and getgenv()) or _G
-                            if type(env.__SolsticeWarnOnce) == "function" then
-                                env.__SolsticeWarnOnce("drive_hydra_err", "Auto Drive Hydra lỗi: " .. tostring(err), 15)
+                            if type(env.__RealKidWarnOnce) == "function" then
+                                env.__RealKidWarnOnce("drive_hydra_err", "Auto Drive Hydra lỗi: " .. tostring(err), 15)
                             end
                         end
                     end
@@ -40443,8 +40449,8 @@ function RK.SeaEvent_SailBoatLeviathan(__up)
                         local ok, err = pcall(RK.SeaEvent_SailBoatLeviathan_2({ stateCell1, stateCell2 }))
                         if not ok then
                             local env = (type(getgenv) == "function" and getgenv()) or _G
-                            if type(env.__SolsticeWarnOnce) == "function" then
-                                env.__SolsticeWarnOnce("find_levi_err", "Auto Find Leviathan lỗi: " .. tostring(err), 15)
+                            if type(env.__RealKidWarnOnce) == "function" then
+                                env.__RealKidWarnOnce("find_levi_err", "Auto Find Leviathan lỗi: " .. tostring(err), 15)
                             end
                         end
                     end
@@ -40472,8 +40478,8 @@ function RK.SeaEvent_SailBoatTiki_2(__up)
                         local ok, err = pcall(RK.SeaEvent_SailBoatTiki({ stateCell2, stateCell3 }))
                         if not ok then
                             local env = (type(getgenv) == "function" and getgenv()) or _G
-                            if type(env.__SolsticeWarnOnce) == "function" then
-                                env.__SolsticeWarnOnce("drive_tiki_err", "Auto Drive Tiki lỗi: " .. tostring(err), 15)
+                            if type(env.__RealKidWarnOnce) == "function" then
+                                env.__RealKidWarnOnce("drive_tiki_err", "Auto Drive Tiki lỗi: " .. tostring(err), 15)
                             end
                         end
                     end
@@ -41101,19 +41107,19 @@ function RK.SeaEvent_AutoUnHaki(__up)
     end
 end
 
-function RK.SeaEvent_KitsuneIsland_2(solsticeParagraphText, ref489)
+function RK.SeaEvent_KitsuneIsland_2(realKidParagraphText, ref489)
     return function()
         local kitsuneIsland
         while task.wait(0.2) do
             kitsuneIsland = workspace.Map:FindFirstChild("KitsuneIsland")
             if kitsuneIsland then
-                solsticeParagraphText(ref489, "Kitsune Island : True")
+                realKidParagraphText(ref489, "Kitsune Island : True")
             else
                 kitsuneIsland = workspace._WorldOrigin.Locations:FindFirstChild("Kitsune Island")
                 if kitsuneIsland then
-                    solsticeParagraphText(ref489, "Kitsune Island : True")
+                    realKidParagraphText(ref489, "Kitsune Island : True")
                 else
-                    solsticeParagraphText(ref489, "Kitsune Island : False")
+                    realKidParagraphText(ref489, "Kitsune Island : False")
                 end
             end
         end
@@ -41811,8 +41817,8 @@ function RK.SeaEvent_SailBoats(__up)
                 local ok, err = pcall(RK.SeaEvent_DangerSc({ stateCell1, { seaEventShark }, stateCell2 }))
                 if not ok then
                     local env = (type(getgenv) == "function" and getgenv()) or _G
-                    if type(env.__SolsticeWarnOnce) == "function" then
-                        env.__SolsticeWarnOnce("sail_boat_err", "Auto Sail Boat lỗi: " .. tostring(err), 15)
+                    if type(env.__RealKidWarnOnce) == "function" then
+                        env.__RealKidWarnOnce("sail_boat_err", "Auto Sail Boat lỗi: " .. tostring(err), 15)
                     elseif type(warn) == "function" then
                         warn("[Solstice] Auto Sail Boat error:", err)
                     end
@@ -42046,8 +42052,8 @@ function RK.SeaEvent_DangerSc(__up)
         end
         if _G.Leviathan1 and CheckFrozenDimension() then
             local env = (type(getgenv) == "function" and getgenv()) or _G
-            if type(env.__SolsticeNotify) == "function" then
-                env.__SolsticeNotify("Auto Sail Boat", "Phát hiện Frozen Dimension (Leviathan), tạm dừng lái thuyền.", 5, "sail_frozen_pause", 20)
+            if type(env.__RealKidNotify) == "function" then
+                env.__RealKidNotify("Auto Sail Boat", "Phát hiện Frozen Dimension (Leviathan), tạm dừng lái thuyền.", 5, "sail_frozen_pause", 20)
             end
             return
         end
@@ -42058,8 +42064,8 @@ function RK.SeaEvent_DangerSc(__up)
         end
         if eventActive and not hum.Sit then
             local env = (type(getgenv) == "function" and getgenv()) or _G
-            if type(env.__SolsticeNotify) == "function" then
-                env.__SolsticeNotify("Auto Sail Boat", "Đang phát hiện Sea Event mục tiêu trong tầm 2300m, tạm dừng bay lên thuyền để Auto Farm xử lý.", 5, "sail_event_dock_pause", 15)
+            if type(env.__RealKidNotify) == "function" then
+                env.__RealKidNotify("Auto Sail Boat", "Đang phát hiện Sea Event mục tiêu trong tầm 2300m, tạm dừng bay lên thuyền để Auto Farm xử lý.", 5, "sail_event_dock_pause", 15)
             end
             return
         end
@@ -44768,19 +44774,19 @@ function RK.SeaEvent_AutoTrialRace(__up)
     end
 end
 
-function RK.SeaEvent_PrehistoricIsland_4(solsticeParagraphText, ref459)
+function RK.SeaEvent_PrehistoricIsland_4(realKidParagraphText, ref459)
     return function()
         local prehistoricIsland
         while task.wait(0.2) do
             prehistoricIsland = workspace.Map:FindFirstChild("PrehistoricIsland")
             if prehistoricIsland then
-                solsticeParagraphText(ref459, "Prehistoric Island : True")
+                realKidParagraphText(ref459, "Prehistoric Island : True")
             else
                 prehistoricIsland = workspace._WorldOrigin.Locations:FindFirstChild("Prehistoric Island")
                 if prehistoricIsland then
-                    solsticeParagraphText(ref459, "Prehistoric Island : True")
+                    realKidParagraphText(ref459, "Prehistoric Island : True")
                 else
-                    solsticeParagraphText(ref459, "Prehistoric Island : False")
+                    realKidParagraphText(ref459, "Prehistoric Island : False")
                 end
             end
         end
@@ -45921,21 +45927,21 @@ function RK.RaceV4_AutoKilo(__up)
 end
 
 function RK.RaceV4_AutoRainbowHaki()
-    local solsticeInventoryCache
+    local realKidInventoryCache
     local autoRainbowHaki = _G.Auto_Rainbow_Haki
     if not autoRainbowHaki then
         autoRainbowHaki = _G.DragoV3
         if autoRainbowHaki then
-            solsticeInventoryCache = plr.Data.Race.Value
-            autoRainbowHaki = tostring(solsticeInventoryCache) == "Draco"
+            realKidInventoryCache = plr.Data.Race.Value
+            autoRainbowHaki = tostring(realKidInventoryCache) == "Draco"
             if autoRainbowHaki then
                 autoRainbowHaki = GetIn("Rainbow Saviour")
-                solsticeInventoryCache = not autoRainbowHaki
+                realKidInventoryCache = not autoRainbowHaki
                 if autoRainbowHaki then
-                    autoRainbowHaki = solsticeInventoryCache
+                    autoRainbowHaki = realKidInventoryCache
                 else
-                    solsticeInventoryCache = getgenv().SolsticeInventoryCache
-                    autoRainbowHaki = type(solsticeInventoryCache) == "table"
+                    realKidInventoryCache = getgenv().RealKidInventoryCache
+                    autoRainbowHaki = type(realKidInventoryCache) == "table"
                 end
             end
         end
@@ -47165,8 +47171,8 @@ function RK.RaceV4_AutoMultiRaid(__up)
                                     if not cframe then
                                         if not _G.Auto_BuyChipFruit and type(RK.OnBtn_BuyDungeonChipsBeli) == "function" then
                                             local env = (type(getgenv) == "function" and getgenv()) or _G
-                                            if tick() - (env.SolsticeLastBeliChipTry or 0) >= 3 then
-                                                env.SolsticeLastBeliChipTry = tick()
+                                            if tick() - (env.RealKidLastBeliChipTry or 0) >= 3 then
+                                                env.RealKidLastBeliChipTry = tick()
                                                 pcall(RK.OnBtn_BuyDungeonChipsBeli)
                                             end
                                         end
@@ -47189,8 +47195,8 @@ function RK.RaceV4_AutoMultiRaid(__up)
                                         if not cframe then
                                             if not _G.Auto_BuyChipFruit and type(RK.OnBtn_BuyDungeonChipsBeli) == "function" then
                                                 local env = (type(getgenv) == "function" and getgenv()) or _G
-                                                if tick() - (env.SolsticeLastBeliChipTry or 0) >= 3 then
-                                                    env.SolsticeLastBeliChipTry = tick()
+                                                if tick() - (env.RealKidLastBeliChipTry or 0) >= 3 then
+                                                    env.RealKidLastBeliChipTry = tick()
                                                     pcall(RK.OnBtn_BuyDungeonChipsBeli)
                                                 end
                                             end
@@ -47224,8 +47230,8 @@ function RK.RaceV4_AutoMultiRaid(__up)
                                 if not cframe then
                                     if not _G.Auto_BuyChipFruit and type(RK.OnBtn_BuyDungeonChipsBeli) == "function" then
                                         local env = (type(getgenv) == "function" and getgenv()) or _G
-                                        if tick() - (env.SolsticeLastBeliChipTry or 0) >= 3 then
-                                            env.SolsticeLastBeliChipTry = tick()
+                                        if tick() - (env.RealKidLastBeliChipTry or 0) >= 3 then
+                                            env.RealKidLastBeliChipTry = tick()
                                             pcall(RK.OnBtn_BuyDungeonChipsBeli)
                                         end
                                     end
@@ -47270,8 +47276,8 @@ function RK.RaceV4_AutoMultiRaid(__up)
                             if not cframe then
                                 if not _G.Auto_BuyChipFruit and type(RK.OnBtn_BuyDungeonChipsBeli) == "function" then
                                     local env = (type(getgenv) == "function" and getgenv()) or _G
-                                    if tick() - (env.SolsticeLastBeliChipTry or 0) >= 3 then
-                                        env.SolsticeLastBeliChipTry = tick()
+                                    if tick() - (env.RealKidLastBeliChipTry or 0) >= 3 then
+                                        env.RealKidLastBeliChipTry = tick()
                                         pcall(RK.OnBtn_BuyDungeonChipsBeli)
                                     end
                                 end
@@ -47294,8 +47300,8 @@ function RK.RaceV4_AutoMultiRaid(__up)
                                 if not cframe then
                                     if not _G.Auto_BuyChipFruit and type(RK.OnBtn_BuyDungeonChipsBeli) == "function" then
                                         local env = (type(getgenv) == "function" and getgenv()) or _G
-                                        if tick() - (env.SolsticeLastBeliChipTry or 0) >= 3 then
-                                            env.SolsticeLastBeliChipTry = tick()
+                                        if tick() - (env.RealKidLastBeliChipTry or 0) >= 3 then
+                                            env.RealKidLastBeliChipTry = tick()
                                             pcall(RK.OnBtn_BuyDungeonChipsBeli)
                                         end
                                     end
@@ -47329,8 +47335,8 @@ function RK.RaceV4_AutoMultiRaid(__up)
                         if not cframe then
                             if not _G.Auto_BuyChipFruit and type(RK.OnBtn_BuyDungeonChipsBeli) == "function" then
                                 local env = (type(getgenv) == "function" and getgenv()) or _G
-                                if tick() - (env.SolsticeLastBeliChipTry or 0) >= 3 then
-                                    env.SolsticeLastBeliChipTry = tick()
+                                if tick() - (env.RealKidLastBeliChipTry or 0) >= 3 then
+                                    env.RealKidLastBeliChipTry = tick()
                                     pcall(RK.OnBtn_BuyDungeonChipsBeli)
                                 end
                             end
@@ -48326,7 +48332,7 @@ function RK.RaceV4_AutoCyborgChest(__up)
                                     character:UnequipTools()
                                     task.wait(0.2)
                                     _C2[1] = ""
-                                    character = getgenv().SolsticeRawNotice.Event
+                                    character = getgenv().RealKidRawNotice.Event
                                     character, numVal = character.Connect, character
                                     tmp = RK.Util_CoreBrain({ _C2, _C3 })
                                     conn = character(numVal, tmp)
@@ -54832,7 +54838,7 @@ function RK.RaceV4_AutoFishing(__up)
             Reeling = true,
         }
         if st == nil or idleStates[st] then
-            env.SolsticeFishingCatching = false
+            env.RealKidFishingCatching = false
             if _G.AutoTweenEventFishingSpot and vortex and hrp then
                 local lookTarget = Vector3.new(vortex.Position.X, hrp.Position.Y, vortex.Position.Z)
                 if (lookTarget - hrp.Position).Magnitude > 0.1 then
@@ -54842,12 +54848,12 @@ function RK.RaceV4_AutoFishing(__up)
             upVal3()
             return
         end
-        if biteStates[st] and not env.SolsticeFishingCatching and type(env.SolsticeHandleFishCatch) == "function" then
-            task.spawn(pcall, env.SolsticeHandleFishCatch)
+        if biteStates[st] and not env.RealKidFishingCatching and type(env.RealKidHandleFishCatch) == "function" then
+            task.spawn(pcall, env.RealKidHandleFishCatch)
             return
         end
-        if env.SolsticeLastCastTick and (tick() - env.SolsticeLastCastTick > 18) and not env.SolsticeFishingCatching then
-            env.SolsticeLastCastTick = tick()
+        if env.RealKidLastCastTick and (tick() - env.RealKidLastCastTick > 18) and not env.RealKidFishingCatching then
+            env.RealKidLastCastTick = tick()
             local fr = replicated:FindFirstChild("FishReplicated")
             local req = fr and fr:FindFirstChild("FishingRequest")
             if req then
@@ -57875,8 +57881,8 @@ function RK.RaceV4_SelectedRod_MainHelper(__up)
         local bp = plr and plr:FindFirstChild("Backpack")
         local rodName = _G.SelectedRod or "Fishing Rod"
         local hasRod = (char and char:FindFirstChild(rodName)) or (bp and bp:FindFirstChild(rodName))
-        if not hasRod and stateCell1[1] and tick() - (env.SolsticeLastRodLoadTick or 0) >= 3 then
-            env.SolsticeLastRodLoadTick = tick()
+        if not hasRod and stateCell1[1] and tick() - (env.RealKidLastRodLoadTick or 0) >= 3 then
+            env.RealKidLastRodLoadTick = tick()
             pcall(RK.Util_SelectedRod({ stateCell1, { 37110765 } }))
             bp = plr and plr:FindFirstChild("Backpack")
             hasRod = (char and char:FindFirstChild(rodName)) or (bp and bp:FindFirstChild(rodName))
@@ -57885,8 +57891,8 @@ function RK.RaceV4_SelectedRod_MainHelper(__up)
         local fishData = dataFolder and dataFolder:FindFirstChild("FishingData")
         if fishData and _G.SelectedBait and _G.SelectedBait ~= "" then
             local selectedBait = fishData:GetAttribute("SelectedBait")
-            if (selectedBait == nil or selectedBait == "None" or selectedBait == "") and tick() - (env.SolsticeLastBaitLoadTick or 0) >= 3 then
-                env.SolsticeLastBaitLoadTick = tick()
+            if (selectedBait == nil or selectedBait == "None" or selectedBait == "") and tick() - (env.RealKidLastBaitLoadTick or 0) >= 3 then
+                env.RealKidLastBaitLoadTick = tick()
                 local loadedBait = false
                 if type(GetInventoryByType) == "function" then
                     local okInv, baits = pcall(GetInventoryByType, "Bait")
@@ -57921,7 +57927,7 @@ function RK.RaceV4_SelectedRod_MainHelper(__up)
         local rod = char and char:FindFirstChild(rodName)
         if rod then
             local state = rod:GetAttribute("ServerState") or rod:GetAttribute("State")
-            if state == "StartCasting" and tick() - (env.SolsticeLastCastTick or 0) > 10 then
+            if state == "StartCasting" and tick() - (env.RealKidLastCastTick or 0) > 10 then
                 if hum then
                     pcall(function()
                         hum:UnequipTools()
@@ -65988,7 +65994,7 @@ function RK.Raid_AutoSelectDungeon(__up)
     end
 end
 
-function RK.Raid_Lighting(solsticeParagraphText, fullMoonStatus)
+function RK.Raid_Lighting(realKidParagraphText, fullMoonStatus)
     return function()
         local getService, tmp, clockTime, tmp2, tmp3
         getService, tmp = game.GetService, game
@@ -66050,7 +66056,7 @@ function RK.Raid_Lighting(solsticeParagraphText, fullMoonStatus)
                         clockTime = ""
                     end
                     tmp3 = "Moon: " .. getService[tmp] .. clockTime
-                    solsticeParagraphText(fullMoonStatus, tmp3)
+                    realKidParagraphText(fullMoonStatus, tmp3)
                 end
             end
         end
@@ -67129,8 +67135,8 @@ function RK.Raid_Level(__up)
                 local _ok, _err = pcall(list7)
                 if not _ok then
                     local env = (type(getgenv) == "function" and getgenv()) or _G
-                    if type(env.__SolsticeWarnOnce) == "function" then
-                        env.__SolsticeWarnOnce("auto_farm_err", "Auto Farm lỗi: " .. tostring(_err), 15)
+                    if type(env.__RealKidWarnOnce) == "function" then
+                        env.__RealKidWarnOnce("auto_farm_err", "Auto Farm lỗi: " .. tostring(_err), 15)
                     end
                 end
             else
@@ -68005,8 +68011,8 @@ function RK.Fruit_AutoBuyChipFruit(__up)
                     local rt = tl and tl:FindFirstChild("RaidTimer")
                     if not (rt and rt.Visible) then
                         local env = (type(getgenv) == "function" and getgenv()) or _G
-                        if tick() - (env.SolsticeLastBeliChipTry or 0) >= 2.5 then
-                            env.SolsticeLastBeliChipTry = tick()
+                        if tick() - (env.RealKidLastBeliChipTry or 0) >= 2.5 then
+                            env.RealKidLastBeliChipTry = tick()
                             pcall(RK.OnBtn_BuyDungeonChipsBeli)
                         end
                     end
@@ -68517,7 +68523,7 @@ function RK.Fruit_AutoChristmasWinterRandom(christmas)
     end
 end
 
-function RK.Fruit_GetFruits(mainHelper10, solsticeParagraphText)
+function RK.Fruit_GetFruits(mainHelper10, realKidParagraphText)
     return function(arg1, arg2)
         local tmp, tmp2, tmp3, tmp4, tmp5, price
         local list = { "GetFruits", arg2 }
@@ -68549,7 +68555,7 @@ function RK.Fruit_GetFruits(mainHelper10, solsticeParagraphText)
         else
             tmp = "Đang cập nhật / Không có trái nào bán"
         end
-        solsticeParagraphText(arg1, tmp)
+        realKidParagraphText(arg1, tmp)
     end
 end
 
@@ -69446,10 +69452,10 @@ function RK.OnUI_AutoBreakBottle(arg1)
     end
 end
 
-function RK.OnUI_AutoCombatV2(solsticeParagraphText, mainWindow, tr)
+function RK.OnUI_AutoCombatV2(realKidParagraphText, mainWindow, tr)
     return function(arg1)
         _G.AutoCombatV2 = arg1
-        local tmp = solsticeParagraphText
+        local tmp = realKidParagraphText
         local combatStatus = mainWindow.SecretQuestTab.CombatStatus
         local tmp2 = tr
         tmp(combatStatus, tmp2(if arg1 then "Đang kiểm tra Combat V2..." else "Auto Combat V2 đang tắt."))
@@ -69509,7 +69515,7 @@ function RK.OnUI_AutoFarmSeaEvent(seaEventShark)
         _G.IsAutoFarmingSeaEvent = arg1
         seaEventShark(arg1)
         if arg1 == true then
-            local notify = env.__SolsticeNotify
+            local notify = env.__RealKidNotify
             if #_G.SelectedSeaEvents == 0 then
                 if type(notify) == "function" then
                     notify("Sea Event", "Chưa chọn mục tiêu ở 'Choose Sea Event'! Hãy cuộn lên trên để tick chọn (Sea Beast / Shark / Terror Shark...).", 6, "sea_empty_targets", 10)
@@ -69527,13 +69533,13 @@ function RK.OnUI_AutoFarmSeaEvent(seaEventShark)
     end
 end
 
-function RK.OnUI_AutoHiddenQuest(solsticeParagraphText, mainWindow)
+function RK.OnUI_AutoHiddenQuest(realKidParagraphText, mainWindow)
     return function(arg1)
         local currentStatus
         local env = getgenv()
         if env.Flags.AutoHiddenQuest == arg1 then
             _G.AutoHiddenQuest = arg1
-            env = solsticeParagraphText
+            env = realKidParagraphText
             currentStatus = mainWindow.SecretQuestTab.CurrentStatus
             env(currentStatus, if arg1 then "Đang kiểm tra quest..." else "Auto Secret Quest đang tắt.")
             return
@@ -69993,13 +69999,13 @@ function RK.OnUI_AutoDragoV3(__up)
     return function(arg1)
         local upVal1 = upCell1[1]
         local upVal2 = upCell2[1]
-        local solsticeInventoryCache, tbl, tmp
+        local realKidInventoryCache, tbl, tmp
         local strVal = _G
         strVal.DragoV3 = arg1
         if arg1 then
             if World3 then
-                solsticeInventoryCache = plr.Data.Race.Value
-                strVal = tostring(solsticeInventoryCache)
+                realKidInventoryCache = plr.Data.Race.Value
+                strVal = tostring(realKidInventoryCache)
                 if strVal == "Draco" then
                     strVal = GetIn("Rainbow Saviour")
                     if strVal then
@@ -70008,8 +70014,8 @@ function RK.OnUI_AutoDragoV3(__up)
                             stateCell4[1] = false
                         end
                     else
-                        solsticeInventoryCache = getgenv().SolsticeInventoryCache
-                        if type(solsticeInventoryCache) == "table" then
+                        realKidInventoryCache = getgenv().RealKidInventoryCache
+                        if type(realKidInventoryCache) == "table" then
                             tbl = { Title = "Draco V3" }
                             tmp = upVal2("Đang làm nhiệm vụ Haki Rainbow trước để mở khóa quest Draco V3.")
                             tbl.Text = tmp
@@ -70418,13 +70424,13 @@ end
 function RK.OnUI_AutoLoadScript(arg1)
     if arg1 then
         local env = (type(getgenv) == "function" and getgenv()) or _G
-        local customPath = (type(env.SolsticeHubScriptPath) == "string" and env.SolsticeHubScriptPath ~= "") and env.SolsticeHubScriptPath or nil
+        local customPath = (type(env.RealKidHubScriptPath) == "string" and env.RealKidHubScriptPath ~= "") and env.RealKidHubScriptPath or nil
         local snippet = [[repeat task.wait() until game:IsLoaded()
 local player=game:GetService("Players").LocalPlayer or game:GetService("Players").PlayerAdded:Wait()
-local configPath="SolsticeHub/save2/"..player.Name..".json"
+local configPath="RealKidHub/save2/"..player.Name..".json"
 local ok,config=pcall(function() return game:GetService("HttpService"):JSONDecode(readfile(configPath)) end)
 if not ok or type(config)~="table" or config.auto_load_script~=true then return end
-local paths={]] .. (customPath and string.format("%q,", customPath) or "") .. [["SolsticeHub_Clean.lua","SolsticeHub_Built.lua","SolsticeHub.lua","SolsticeHub/SolsticeHub_Built.lua","01_SolsticeHub_BloxFruits.lua"}
+local paths={]] .. (customPath and string.format("%q,", customPath) or "") .. [["RealKidHub_Clean.lua","RealKidHub_Built.lua","RealKidHub.lua","RealKidHub/RealKidHub_Built.lua","01_RealKidHub_BloxFruits.lua"}
 if type(isfile)=="function" and type(readfile)=="function" then
     for _,p in ipairs(paths) do
         if isfile(p) then
@@ -70434,9 +70440,9 @@ if type(isfile)=="function" and type(readfile)=="function" then
         end
     end
 end]]
-        local queued = type(env.__SolsticeQueueOnTeleport) == "function" and env.__SolsticeQueueOnTeleport(snippet)
-        if not queued and type(env.__SolsticeNotify) == "function" then
-            env.__SolsticeNotify("Auto Load", "Executor hiện tại không hỗ trợ queue_on_teleport.", 5, "autoload_no_queue", 20)
+        local queued = type(env.__RealKidQueueOnTeleport) == "function" and env.__RealKidQueueOnTeleport(snippet)
+        if not queued and type(env.__RealKidNotify) == "function" then
+            env.__RealKidNotify("Auto Load", "Executor hiện tại không hỗ trợ queue_on_teleport.", 5, "autoload_no_queue", 20)
         end
     end
 end
@@ -71501,7 +71507,7 @@ end
 
 function RK.OnBtn_CrashUseNewHop()
     local env = (type(getgenv) == "function" and getgenv()) or _G
-    local candidates = { "SolsticeHop_Built.lua", "SolsticeHop.lua", "09_SolsticeHop.lua" }
+    local candidates = { "RealKidHop_Built.lua", "RealKidHop.lua", "09_RealKidHop.lua" }
     local foundPath = nil
     if type(isfile) == "function" and type(readfile) == "function" then
         for _, p in ipairs(candidates) do
@@ -71516,17 +71522,17 @@ function RK.OnBtn_CrashUseNewHop()
             local ok, fn = pcall(loadstring, readfile(foundPath))
             if ok and type(fn) == "function" then
                 local rok, err = pcall(fn)
-                if not rok and type(env.__SolsticeWarnOnce) == "function" then
-                    env.__SolsticeWarnOnce("run_newhop_err", "Lỗi chạy " .. foundPath .. ": " .. tostring(err), 15)
+                if not rok and type(env.__RealKidWarnOnce) == "function" then
+                    env.__RealKidWarnOnce("run_newhop_err", "Lỗi chạy " .. foundPath .. ": " .. tostring(err), 15)
                 end
-            elseif type(env.__SolsticeWarnOnce) == "function" then
-                env.__SolsticeWarnOnce("load_newhop_err", "Không biên dịch được " .. foundPath, 15)
+            elseif type(env.__RealKidWarnOnce) == "function" then
+                env.__RealKidWarnOnce("load_newhop_err", "Không biên dịch được " .. foundPath, 15)
             end
         end)
     else
-        setclipboard("SolsticeHop_Built.lua")
-        if type(env.__SolsticeNotify) == "function" then
-            env.__SolsticeNotify("Solstice Hop", "Không thấy SolsticeHop_Built.lua trong thư mục workspace của executor (đã copy tên file).", 5, "missing_newhop", 10)
+        setclipboard("RealKidHop_Built.lua")
+        if type(env.__RealKidNotify) == "function" then
+            env.__RealKidNotify("Solstice Hop", "Không thấy RealKidHop_Built.lua trong thư mục workspace của executor (đã copy tên file).", 5, "missing_newhop", 10)
         end
     end
 end
@@ -71639,7 +71645,7 @@ end
 
 function RK.OnBtn_CopyConfig(ref88, mainWindow, tr)
     return function()
-        setclipboard(("local h=game:GetService(%q);local p=game:GetService(%q).LocalPlayer;local j=%q;if makefolder and isfolder then if not isfolder(%q) then makefolder(%q) end;if not isfolder(%q) then makefolder(%q) end end;if writefile then writefile(%q..p.Name..%q,j) end;getgenv().SolsticeConfig=h:JSONDecode(j)"):format("HttpService", "Players", ref88:JSONEncode(getgenv().Flags), "SolsticeHub", "SolsticeHub", "SolsticeHub/save2", "SolsticeHub/save2", "SolsticeHub/save2/", ".json"))
+        setclipboard(("local h=game:GetService(%q);local p=game:GetService(%q).LocalPlayer;local j=%q;if makefolder and isfolder then if not isfolder(%q) then makefolder(%q) end;if not isfolder(%q) then makefolder(%q) end end;if writefile then writefile(%q..p.Name..%q,j) end;getgenv().RealKidConfig=h:JSONDecode(j)"):format("HttpService", "Players", ref88:JSONEncode(getgenv().Flags), "RealKidHub", "RealKidHub", "RealKidHub/save2", "RealKidHub/save2", "RealKidHub/save2/", ".json"))
         mainWindow:Notify({
             Title = "Thành Công",
             Text = tr("Đã copy config. Dán vào executor trước khi chạy Solstice."),
@@ -71761,7 +71767,7 @@ end
 function RK.OnBtn_ResetConfig(mainWindow, tr)
     return function()
         local tmp
-        local tmp2 = "SolsticeHub/save2" .. "/" .. game:GetService("Players").LocalPlayer.Name .. ".json"
+        local tmp2 = "RealKidHub/save2" .. "/" .. game:GetService("Players").LocalPlayer.Name .. ".json"
         if isfile then
             tmp = isfile(tmp2)
             if tmp then
@@ -81103,14 +81109,14 @@ function RK.Fn_FetchPublicServers()
             end
         end
     end
-    if type(env.__SolsticeFetchRobloxPublicServers) == "function" then
-        local pub = env.__SolsticeFetchRobloxPublicServers(game.PlaceId, "browser")
+    if type(env.__RealKidFetchRobloxPublicServers) == "function" then
+        local pub = env.__RealKidFetchRobloxPublicServers(game.PlaceId, "browser")
         if type(pub) == "table" and next(pub) ~= nil then
             return sb, pub
         end
     end
-    if type(env.__SolsticeWarnOnce) == "function" then
-        env.__SolsticeWarnOnce("fetch_servers_empty", "Không lấy được danh sách server từ __ServerBrowser hay Roblox Public API.", 20)
+    if type(env.__RealKidWarnOnce) == "function" then
+        env.__RealKidWarnOnce("fetch_servers_empty", "Không lấy được danh sách server từ __ServerBrowser hay Roblox Public API.", 20)
     end
     return sb, {}
 end
@@ -82631,13 +82637,13 @@ function RK.Fn_Hop()
             return
         end
         local env = (type(getgenv) == "function" and getgenv()) or _G
-        if type(env.__SolsticeWarnOnce) == "function" then
-            env.__SolsticeWarnOnce("fn_hop_sb_err", "__ServerBrowser hop lỗi: " .. tostring(err), 15)
+        if type(env.__RealKidWarnOnce) == "function" then
+            env.__RealKidWarnOnce("fn_hop_sb_err", "__ServerBrowser hop lỗi: " .. tostring(err), 15)
         end
     end
     local env = (type(getgenv) == "function" and getgenv()) or _G
-    if type(env.__SolsticeWarnOnce) == "function" then
-        env.__SolsticeWarnOnce("fn_hop_ts", "Chuyển sang TeleportService:Teleport dự phòng.", 15)
+    if type(env.__RealKidWarnOnce) == "function" then
+        env.__RealKidWarnOnce("fn_hop_ts", "Chuyển sang TeleportService:Teleport dự phòng.", 15)
     end
     pcall(function()
         TeleportService:Teleport(game.PlaceId, plr)
@@ -82796,8 +82802,8 @@ function RK.Util_Function(__up)
                 }))
                 if not ok then
                     local env = (type(getgenv) == "function" and getgenv()) or _G
-                    if type(env.__SolsticeWarnOnce) == "function" then
-                        env.__SolsticeWarnOnce("farm_sea_err", "Auto Farm Sea Event lỗi: " .. tostring(err), 15)
+                    if type(env.__RealKidWarnOnce) == "function" then
+                        env.__RealKidWarnOnce("farm_sea_err", "Auto Farm Sea Event lỗi: " .. tostring(err), 15)
                     end
                 end
             else
@@ -82911,7 +82917,7 @@ function RK.Util_AutoFishing(__up)
         if not castPos then
             return
         end
-        env.SolsticeLastCastTick = tick()
+        env.RealKidLastCastTick = tick()
         pcall(function()
             req:InvokeServer("StartCasting")
         end)
@@ -83276,18 +83282,18 @@ function RK.Util_AutoSoulGuitar(__up)
     end
 end
 
-function RK.Util_Handler1508(solsticeParagraphText, pullLeverStatus)
+function RK.Util_Handler1508(realKidParagraphText, pullLeverStatus)
     return function()
         local tmp, tmp2
         tmp, tmp2 = pcall(RK.Farm_Remotes)
         if tmp then
             if tmp2 == true then
-                solsticeParagraphText(pullLeverStatus, "🟢 Đã gạt cần")
+                realKidParagraphText(pullLeverStatus, "🟢 Đã gạt cần")
             else
-                solsticeParagraphText(pullLeverStatus, "🔴 Chưa gạt cần")
+                realKidParagraphText(pullLeverStatus, "🔴 Chưa gạt cần")
             end
         else
-            solsticeParagraphText(pullLeverStatus, "🔴 Chưa gạt cần")
+            realKidParagraphText(pullLeverStatus, "🔴 Chưa gạt cần")
         end
     end
 end
@@ -83519,7 +83525,7 @@ function RK.Util_Task_13()
 end
 
 function RK.Util_Config(arg1)
-    return getgenv().SolsticeInventoryModules.Config.match(arg1.ItemId):unwrap().Quality
+    return getgenv().RealKidInventoryModules.Config.match(arg1.ItemId):unwrap().Quality
 end
 
 function RK.Util_SendKeyEvent(arg1)
@@ -83555,7 +83561,7 @@ end
 function RK.Util_Function_2(__up)
     local env = (type(getgenv) == "function" and getgenv()) or _G
     local catchFn = RK.Util_AutoFishing_3({ __up[1] })
-    env.SolsticeHandleFishCatch = catchFn
+    env.RealKidHandleFishCatch = catchFn
     return function()
         pcall(catchFn)
     end
@@ -84790,9 +84796,9 @@ function RK.Util_Handler4417()
     return LookM
 end
 
-function RK.Util_HttpService(solsticeHubSave2)
+function RK.Util_HttpService(realKidHubSave2)
     return function()
-        return game:GetService("HttpService"):JSONDecode(readfile(solsticeHubSave2))
+        return game:GetService("HttpService"):JSONDecode(readfile(realKidHubSave2))
     end
 end
 
@@ -85942,15 +85948,15 @@ function RK.Util_Function_HopInitServerHopTabHelper(__up)
         end
         if not _C2[1] then
             local env = (type(getgenv) == "function" and getgenv()) or _G
-            if type(env.__SolsticeWarnOnce) == "function" then
-                env.__SolsticeWarnOnce("menu_hop_timeout", "HTTP request timeout (>8s): " .. tostring(arg1), 20)
+            if type(env.__RealKidWarnOnce) == "function" then
+                env.__RealKidWarnOnce("menu_hop_timeout", "HTTP request timeout (>8s): " .. tostring(arg1), 20)
             end
             return nil
         end
         if not _C3[1] then
             local env = (type(getgenv) == "function" and getgenv()) or _G
-            if type(env.__SolsticeWarnOnce) == "function" then
-                env.__SolsticeWarnOnce("menu_hop_err", "HTTP request lỗi: " .. tostring(_C4[1]), 20)
+            if type(env.__RealKidWarnOnce) == "function" then
+                env.__RealKidWarnOnce("menu_hop_err", "HTTP request lỗi: " .. tostring(_C4[1]), 20)
             end
             return nil
         end
@@ -85980,9 +85986,9 @@ function RK.Util_AutoFishing_2(__up)
     end
 end
 
-function RK.Util_SolsticeParagraphText(ref93)
+function RK.Util_RealKidParagraphText(ref93)
     return function(arg1, arg2)
-        arg1.Instance:SetAttribute("SolsticeParagraphText", arg2)
+        arg1.Instance:SetAttribute("RealKidParagraphText", arg2)
         arg1:Set(ref93(arg2))
     end
 end
@@ -86547,11 +86553,11 @@ function RK.Util_Target(dep1, httpService, ref17)
             return parsed
         end
         local env = (type(getgenv) == "function" and getgenv()) or _G
-        if type(env.__SolsticeWarnOnce) == "function" then
-            env.__SolsticeWarnOnce("realkidapi_fallback", "realkidapi.online không phản hồi/trống cho target '" .. tostring(arg1 or "all") .. "', dùng fallback server công khai.", 25)
+        if type(env.__RealKidWarnOnce) == "function" then
+            env.__RealKidWarnOnce("realkidapi_fallback", "realkidapi.online không phản hồi/trống cho target '" .. tostring(arg1 or "all") .. "', dùng fallback server công khai.", 25)
         end
-        if type(env.__SolsticeNotify) == "function" then
-            env.__SolsticeNotify("Menu Hop Fallback", "API realkidapi.online không phản hồi — tự lấy danh sách server công khai.", 4, "menu_hop_fallback", 25)
+        if type(env.__RealKidNotify) == "function" then
+            env.__RealKidNotify("Menu Hop Fallback", "API realkidapi.online không phản hồi — tự lấy danh sách server công khai.", 4, "menu_hop_fallback", 25)
         end
         local out = {}
         local seen = {}
@@ -86583,8 +86589,8 @@ function RK.Util_Target(dep1, httpService, ref17)
                 end
             end
         end
-        if #out == 0 and type(env.__SolsticeFetchRobloxPublicServers) == "function" then
-            local pub = env.__SolsticeFetchRobloxPublicServers(game.PlaceId, "menu")
+        if #out == 0 and type(env.__RealKidFetchRobloxPublicServers) == "function" then
+            local pub = env.__RealKidFetchRobloxPublicServers(game.PlaceId, "menu")
             if type(pub) == "table" then
                 for _, item in ipairs(pub) do
                     out[#out + 1] = item
@@ -86787,7 +86793,7 @@ end
 
 function RK.Util_AutoSlapDodge(ref319)
     return function()
-        local enabled, autoSlapDodge, slapButton, tmp, solsticeOriginalNamecall
+        local enabled, autoSlapDodge, slapButton, tmp, realKidOriginalNamecall
         local round = ref319.Round
         local playerGui = plr.PlayerGui
         playerGui, enabled = playerGui.FindFirstChild, playerGui
@@ -86801,8 +86807,8 @@ function RK.Util_AutoSlapDodge(ref319)
                         if not ref319.SavedNamecall then
                             ref319.SavedNamecall = enabled.__namecall
                             setreadonly(enabled, false)
-                            solsticeOriginalNamecall = getgenv().SolsticeOriginalNamecall
-                            enabled.__namecall = solsticeOriginalNamecall
+                            realKidOriginalNamecall = getgenv().RealKidOriginalNamecall
+                            enabled.__namecall = realKidOriginalNamecall
                             setreadonly(enabled, true)
                             return
                         end
@@ -86822,10 +86828,10 @@ function RK.Util_AutoSlapDodge(ref319)
                 end
                 if autoSlapDodge then
                     autoSlapDodge = enabled.__namecall
-                    if autoSlapDodge == getgenv().SolsticeOriginalNamecall then
+                    if autoSlapDodge == getgenv().RealKidOriginalNamecall then
                         setreadonly(enabled, false)
-                        solsticeOriginalNamecall = ref319.SavedNamecall
-                        enabled.__namecall = solsticeOriginalNamecall
+                        realKidOriginalNamecall = ref319.SavedNamecall
+                        enabled.__namecall = realKidOriginalNamecall
                         setreadonly(enabled, true)
                     end
                     ref319.SavedNamecall = nil
@@ -86860,10 +86866,10 @@ function RK.Util_AutoSlapDodge(ref319)
                                     if playerGui.Visible then
                                         slapButton = enabled.AbsolutePosition.Y + enabled.AbsoluteSize.Y / 2
                                         tmp = autoSlapDodge.AbsolutePosition.Y
-                                        solsticeOriginalNamecall = autoSlapDodge.AbsoluteSize.Y
-                                        if slapButton >= tmp + solsticeOriginalNamecall * 0.25 then
+                                        realKidOriginalNamecall = autoSlapDodge.AbsoluteSize.Y
+                                        if slapButton >= tmp + realKidOriginalNamecall * 0.25 then
                                             enabled = slapButton
-                                            if enabled <= tmp + solsticeOriginalNamecall * 0.75 then
+                                            if enabled <= tmp + realKidOriginalNamecall * 0.75 then
                                                 autoSlapDodge = playerGui.Activated
                                                 enabled = getconnections(autoSlapDodge)
                                                 if #enabled == 0 then
@@ -87098,12 +87104,12 @@ function RK.Util_MainHelper_18(__up)
     end
 end
 
-function RK.Util_Task_40(utilMainHelper245, solsticeParagraphText, ref246)
+function RK.Util_Task_40(utilMainHelper245, realKidParagraphText, ref246)
     return function()
         local tmp, tmp2, tmp3, tmp4
         while task.wait(1) do
             tmp = utilMainHelper245()
-            tmp2 = solsticeParagraphText
+            tmp2 = realKidParagraphText
             tmp3 = ref246
             if tmp == 4 then
                 tmp = tmp2
@@ -87651,16 +87657,16 @@ function RK.Util_TextLabel(mainWindow, tr, ref93)
             isA = isA(tmp3, "TextLabel")
             if isA then
                 if val.Name == "Description" then
-                    isA = val:GetAttribute("SolsticeDescription")
+                    isA = val:GetAttribute("RealKidDescription")
                     tmp = isA or val.Text
-                    val:SetAttribute("SolsticeDescription", tmp)
+                    val:SetAttribute("RealKidDescription", tmp)
                     tmp4 = tr(tmp)
                     val.Text = tmp4
                 elseif val.Name == "ParagraphBody" then
-                    isA = val.Parent:GetAttribute("SolsticeParagraphText")
+                    isA = val.Parent:GetAttribute("RealKidParagraphText")
                     tmp = isA or val.Text
                     tmp3 = val.Parent
-                    tmp3:SetAttribute("SolsticeParagraphText", tmp)
+                    tmp3:SetAttribute("RealKidParagraphText", tmp)
                     tmp4 = ref93(tmp)
                     val.Text = tmp4
                 end
@@ -88038,7 +88044,7 @@ function RK.Util_AutoFishing_3(__up)
     end
     local fn = function()
         local env = (type(getgenv) == "function" and getgenv()) or _G
-        if env.SolsticeFishingCatching then
+        if env.RealKidFishingCatching then
             return
         end
         local req = __up[1][1]
@@ -88050,7 +88056,7 @@ function RK.Util_AutoFishing_3(__up)
         if not req then
             return
         end
-        env.SolsticeFishingCatching = true
+        env.RealKidFishingCatching = true
         local holding = false
         local clickX, clickY = 480, 270
         pcall(function()
@@ -88133,11 +88139,11 @@ function RK.Util_AutoFishing_3(__up)
         if holding and vim1 then
             pcall(vim1.SendMouseButtonEvent, vim1, clickX, clickY, 0, false, game, 0)
         end
-        env.SolsticeFishingCatching = false
-        env.SolsticeLastCastTick = tick()
+        env.RealKidFishingCatching = false
+        env.RealKidLastCastTick = tick()
     end
     local env = (type(getgenv) == "function" and getgenv()) or _G
-    env.SolsticeHandleFishCatch = fn
+    env.RealKidHandleFishCatch = fn
     return fn
 end
 
@@ -88276,15 +88282,15 @@ function RK.Util_Event(__up)
         _C3[1] = false
         _C4[1] = 37336
         local val = RK.Farm_Check({ stateCell1, _C3, _C4 })
-        getgenv().SolsticeRawNotice.Event:Connect(RK.Util_FarmBlazeEM({ _C3, _C6 }))
+        getgenv().RealKidRawNotice.Event:Connect(RK.Util_FarmBlazeEM({ _C3, _C6 }))
         local val2 = RK.Combat_FarmBlazeEM({ _C2, stateCell2, _C7 })
         task.spawn(RK.Util_FarmBlazeEM_3({ { val }, _C3, { val2 } }))
         task.spawn(RK.Util_FarmBlazeEM_2)
     end
 end
 
-function RK.Util_MainHelper_22(ref88, solsticeHubSave294)
-    return function() return ref88:JSONDecode(readfile(solsticeHubSave294)) end
+function RK.Util_MainHelper_22(ref88, realKidHubSave294)
+    return function() return ref88:JSONDecode(readfile(realKidHubSave294)) end
 end
 
 function RK.Util_CraftVM(__up)
@@ -88824,7 +88830,7 @@ function RK.Hub_Main(__up)
         state.state499 = { nil }
         ctx.env = getgenv()
         ctx.jobId = game.JobId
-        ctx.env.SolsticeHubRunning = ctx.jobId
+        ctx.env.RealKidHubRunning = ctx.jobId
         while true do
             wait()
             ctx.env = game:IsLoaded()
@@ -88841,12 +88847,12 @@ function RK.Hub_Main(__up)
         end
         ctx.env = game:GetService("Players").LocalPlayer
         ctx.selectedTeam = nil
-        ctx.solsticeHubSave2 = "SolsticeHub/save2/" .. ctx.env.Name .. ".json"
+        ctx.realKidHubSave2 = "RealKidHub/save2/" .. ctx.env.Name .. ".json"
         if isfile then
             if readfile then
-                ctx.selectedTeam = isfile(ctx.solsticeHubSave2)
+                ctx.selectedTeam = isfile(ctx.realKidHubSave2)
                 if ctx.selectedTeam then
-                    ctx.jobId = RK.Util_HttpService(ctx.solsticeHubSave2)
+                    ctx.jobId = RK.Util_HttpService(ctx.realKidHubSave2)
                     ctx.selectedTeam, ctx.jobId = pcall(ctx.jobId)
                     if ctx.selectedTeam then
                         ctx.selectedTeam = ctx.jobId
@@ -89169,7 +89175,7 @@ function RK.Hub_Main(__up)
         ctx.module = require(replicated.Notification)
         ctx.display = ctx.module.Display
         ctx.bindableEvent = Instance.new("BindableEvent")
-        getgenv().SolsticeRawNotice = ctx.bindableEvent
+        getgenv().RealKidRawNotice = ctx.bindableEvent
         ctx.module.Display = RK.Util_String_OnDisplay(ctx.bindableEvent, ctx.display)
         state.state47[1] = nil
         ctx.module = game:GetService("ReplicatedStorage").Remotes:WaitForChild("QuestUpdate").OnClientEvent
@@ -89838,17 +89844,17 @@ function RK.Hub_Main(__up)
         else
             ctx.env = "UnknownPlayer"
         end
-        ctx.solsticeHubSave2_94 = "SolsticeHub/save2" .. "/" .. ctx.env .. ".json"
+        ctx.realKidHubSave2_94 = "RealKidHub/save2" .. "/" .. ctx.env .. ".json"
         if isfolder then
-            ctx.env = isfolder("SolsticeHub/save2")
+            ctx.env = isfolder("RealKidHub/save2")
             if not ctx.env then
-                makefolder("SolsticeHub/save2")
+                makefolder("RealKidHub/save2")
             end
         end
         if isfile then
-            ctx.env = isfile(ctx.solsticeHubSave2_94)
+            ctx.env = isfile(ctx.realKidHubSave2_94)
             if ctx.env then
-                ctx.selectedTeam = RK.Util_MainHelper_22(ctx.ref88, ctx.solsticeHubSave2_94)
+                ctx.selectedTeam = RK.Util_MainHelper_22(ctx.ref88, ctx.realKidHubSave2_94)
                 ctx.env, ctx.selectedTeam = pcall(ctx.selectedTeam)
                 if ctx.env then
                     ctx.env = ctx.selectedTeam
@@ -89863,7 +89869,7 @@ function RK.Hub_Main(__up)
                 end
             end
         end
-        ctx.env = getgenv().SolsticeConfig
+        ctx.env = getgenv().RealKidConfig
         ctx.selectedTeam = type(ctx.env)
         if ctx.selectedTeam == "table" then
             ctx.env, ctx.selectedTeam, ctx.jobId = pairs(ctx.env)
@@ -89872,16 +89878,16 @@ function RK.Hub_Main(__up)
                 ctx.targetCFrame_516 = getgenv().Flags
                 ctx.targetCFrame_516[ctx.ref5] = ctx.ref6
             end
-            getgenv().SolsticeConfig = nil
+            getgenv().RealKidConfig = nil
             if writefile then
                 ctx.selectedTeam = ctx.ref88
                 ctx.selectedTeam, ctx.jobId = ctx.selectedTeam.JSONEncode, ctx.selectedTeam
                 ctx.targetCFrame = getgenv().Flags
-                writefile(ctx.solsticeHubSave2_94, ctx.selectedTeam(ctx.jobId, ctx.targetCFrame))
+                writefile(ctx.realKidHubSave2_94, ctx.selectedTeam(ctx.jobId, ctx.targetCFrame))
             end
         end
         local normalizeControl = RK.UI_CreateControlNormalizer({
-            { RK.UI_MainHelper(ctx.solsticeHubSave2_94, ctx.ref88) },
+            { RK.UI_MainHelper(ctx.realKidHubSave2_94, ctx.ref88) },
             { ctx.ref38 },
             state.state55,
             { ctx.sampleAxes },
@@ -89903,14 +89909,14 @@ function RK.Hub_Main(__up)
             local env = (type(getgenv) == "function" and getgenv()) or _G
             local win = mainWindow
             local tr = tr
-            env.__SolsticeNotifyImpl = function(title, text, duration)
+            env.__RealKidNotifyImpl = function(title, text, duration)
                 if win and type(win.Notify) == "function" then
                     local tText = type(tr) == "function" and tr(tostring(text or "")) or tostring(text or "")
                     win:Notify({ Title = tostring(title or "Solstice Hub"), Text = tText, Duration = tonumber(duration) or 5 })
                 end
             end
         end
-        ctx.solsticeParagraphText = RK.Util_SolsticeParagraphText(ctx.ref93)
+        ctx.realKidParagraphText = RK.Util_RealKidParagraphText(ctx.ref93)
         getgenv().IsScriptLoading = true
         getgenv().PendingConfigCallbacks = {}
         ctx.targetCFrame_521 = math.clamp
@@ -89929,7 +89935,7 @@ function RK.Hub_Main(__up)
             Callback = RK.OnBtn_JoinOurDiscordCommunityToReceiveInfo(mainWindow, tr),
         })
         ctx.env:Section("Checking Farm")
-        task.spawn(RK.UI_Task(ctx.solsticeParagraphText, ctx.env:AddParagraph({ Title = "Checking Farm", Text = "Đang kiểm tra..." })))
+        task.spawn(RK.UI_Task(ctx.realKidParagraphText, ctx.env:AddParagraph({ Title = "Checking Farm", Text = "Đang kiểm tra..." })))
 
         -- [UI Tab: Server]
         ctx.targetCFrame_517 = mainWindow:AddTab({ Name = "Server", Icon = "▤" })
@@ -89939,7 +89945,7 @@ function RK.Hub_Main(__up)
         ctx.ref104 = ctx.targetCFrame_517:AddParagraph({ Title = "Dự đoán Rương (Fist of Darkness / Chalice)", Text = "Đang tính toán..." })
         state.state109[1] = nil
         task.spawn(RK.Util_WorldOrigin_2({
-            { ctx.solsticeParagraphText },
+            { ctx.realKidParagraphText },
             { ctx.timeInServer },
             { RK.Util_02dh02dm02ds(string.format, math.floor) },
             { time },
@@ -90363,7 +90369,7 @@ function RK.Hub_Main(__up)
         ctx.controlOpts_727 = tr("Event Giáng sinh đang tắt.")
         ctx.button_725.Text = ctx.controlOpts_727
         ctx.christmasTab_721.Status = ctx.christmasTab_723(ctx.toggle_724, ctx.button_725)
-        task.spawn(RK.UI_LastStatus(ctx.ref38, ctx.solsticeParagraphText, mainWindow))
+        task.spawn(RK.UI_LastStatus(ctx.ref38, ctx.realKidParagraphText, mainWindow))
         ctx.ref731 = {}
         ctx.prehisSkills = ipairs
         ctx.ref730 = {}
@@ -90745,7 +90751,7 @@ function RK.Hub_Main(__up)
         ctx.sea1FountainSewer.Description = "Hỗ trợ làm nhiệm vụ bí mật 40/40 quest"
         ctx.sea1FountainSewer.Default = false
         ctx.sea1FountainSewer.Flag = "AutoHiddenQuest"
-        ctx.observationHaki750 = RK.OnUI_AutoHiddenQuest(ctx.solsticeParagraphText, mainWindow)
+        ctx.observationHaki750 = RK.OnUI_AutoHiddenQuest(ctx.realKidParagraphText, mainWindow)
         ctx.sea1FountainSewer.Callback = ctx.observationHaki750
         ctx.onBtn_645 = normalizeControl("Toggle", ctx.sea1FountainSewer)
         ctx.button_636(ctx.doUnexpectedGuest, ctx.onBtn_645)
@@ -90787,7 +90793,7 @@ function RK.Hub_Main(__up)
         ctx.toggle_671.Description = "Tự động lấy võ Combat V2 ( Beta )"
         ctx.toggle_671.Default = false
         ctx.toggle_671.Flag = "AutoCombatV2"
-        ctx.autoCombatV2_675 = RK.OnUI_AutoCombatV2(ctx.solsticeParagraphText, mainWindow, tr)
+        ctx.autoCombatV2_675 = RK.OnUI_AutoCombatV2(ctx.realKidParagraphText, mainWindow, tr)
         ctx.toggle_671.Callback = ctx.autoCombatV2_675
         ctx.toggle_677 = normalizeControl("Toggle", ctx.toggle_671)
         ctx.buyCyborgRace500(ctx.ref669, ctx.toggle_677)
@@ -90798,7 +90804,7 @@ function RK.Hub_Main(__up)
             ctx.module_135 = require(replicated.DialogueController)
             ctx.module_136 = require(replicated.ClientComponents.PodiumClient)
             ctx.bonusMomentsRemoteEvent = replicated.Remotes:WaitForChild("BonusMomentsRemoteEvent")
-            ctx.selectedTeam = RK.Util_MainHelper_2({ { ctx.solsticeParagraphText }, { ctx.secretQuestStatus }, { mainWindow }, { ctx.rF } })
+            ctx.selectedTeam = RK.Util_MainHelper_2({ { ctx.realKidParagraphText }, { ctx.secretQuestStatus }, { mainWindow }, { ctx.rF } })
             task.spawn(ctx.selectedTeam)
             state.state138[1] = 0
             state.state139[1] = 0
@@ -91516,16 +91522,16 @@ function RK.Hub_Main(__up)
             task.spawn(ctx.workerError)
             ctx.selectedTeam = RK.Util_GetMomentProgress(ctx.rF)
             ctx.ref203.GetProgress = ctx.selectedTeam
-            ctx.targetCFrame = RK.Fruit_AutoCombatV2({ { ctx.solsticeParagraphText }, { mainWindow }, { ctx.ref203 }, { ctx.raceV4_42 } })
+            ctx.targetCFrame = RK.Fruit_AutoCombatV2({ { ctx.realKidParagraphText }, { mainWindow }, { ctx.ref203 }, { ctx.raceV4_42 } })
             ctx.ref203.DoCombatV2 = ctx.targetCFrame
-            ctx.targetCFrame_516 = RK.Farm_CompletedMap({ { ctx.ref203 }, { ctx.solsticeParagraphText }, { mainWindow }, { ctx.raceV4_42 } })
+            ctx.targetCFrame_516 = RK.Farm_CompletedMap({ { ctx.ref203 }, { ctx.realKidParagraphText }, { mainWindow }, { ctx.raceV4_42 } })
             ctx.ref203.FinishMap = ctx.targetCFrame_516
             ctx.addParagraph = RK.BonusMoment_AutoHiddenQuest({
                 state.state213,
                 { ctx.rFRequestNextRaidHint },
                 state.state212,
                 { ctx.ref203 },
-                { ctx.solsticeParagraphText },
+                { ctx.realKidParagraphText },
                 { mainWindow },
                 { tr },
                 { ctx.raceV4_42 },
@@ -91543,7 +91549,7 @@ function RK.Hub_Main(__up)
             task.spawn(RK.Util_Task_50({
                 { ctx.ref38 },
                 { ctx.ref203 },
-                { ctx.solsticeParagraphText },
+                { ctx.realKidParagraphText },
                 { mainWindow },
                 state.state201,
                 state.state138,
@@ -91631,11 +91637,11 @@ function RK.Hub_Main(__up)
         ctx.utilConfig = RK.Util_Config
         ctx.farmMasteryDev = RK.RaceV4_FarmMasteryDev(ctx.ref38, RK.Farm_SwordMasteryTarget(ctx.utilConfig))
         task.spawn(RK.Util_Task_44({
-            { ctx.solsticeParagraphText },
+            { ctx.realKidParagraphText },
             { tabFarm:AddParagraph({ Title = "Cake Prince", Text = "Killed: Đang tải..." }) },
         }))
         ctx.targetCFrame = { Title = "Bones", Text = "Bones: Đang tải..." }
-        task.spawn(RK.Util_Task_51({ { ctx.solsticeParagraphText }, { tabFarm:AddParagraph(ctx.targetCFrame) } }))
+        task.spawn(RK.Util_Task_51({ { ctx.realKidParagraphText }, { tabFarm:AddParagraph(ctx.targetCFrame) } }))
         ctx.selectedTeam, ctx.jobId = tabFarm.Dropdown, tabFarm
         ctx.createWindow = {
             Text = "Choose Farm Target",
@@ -91681,11 +91687,11 @@ function RK.Hub_Main(__up)
         }))
         if World3 then
             ctx.tyrantOfTheSkies = tabFarm:AddParagraph({ Title = "Tyrant of the Skies", Text = "Đang kiểm tra..." })
-            task.spawn(RK.Util_Handler5816({ { ctx.solsticeParagraphText }, { ctx.tyrantOfTheSkies } }))
+            task.spawn(RK.Util_Handler5816({ { ctx.realKidParagraphText }, { ctx.tyrantOfTheSkies } }))
             ctx.utilMainHelper_245 = RK.Util_MainHelper_6
             ctx.jobId = { Title = "Eyes Tyrant Status", Text = "Đang kiểm tra..." }
             ctx.ref246 = tabFarm:AddParagraph(ctx.jobId)
-            task.spawn(RK.Util_Task_40(ctx.utilMainHelper_245, ctx.solsticeParagraphText, ctx.ref246))
+            task.spawn(RK.Util_Task_40(ctx.utilMainHelper_245, ctx.realKidParagraphText, ctx.ref246))
             ctx.env, ctx.selectedTeam = tabFarm.Toggle, tabFarm
             ctx.targetCFrame = {}
             ctx.targetCFrame_516 = { "FarmTyrant" }
@@ -91771,7 +91777,7 @@ function RK.Hub_Main(__up)
         ctx.slider = RK.OnUI_HopAfterBoss
         ctx.controlOpts_553.Callback = ctx.slider
         ctx.targetCFrame_550(ctx.button_551, normalizeControl("Toggle", ctx.controlOpts_553))
-        task.spawn(RK.Util_Task_14({ { ctx.solsticeParagraphText }, { ctx.bossStatus } }))
+        task.spawn(RK.Util_Task_14({ { ctx.realKidParagraphText }, { ctx.bossStatus } }))
         task.spawn(RK.Farm_AutoBoss({
             { mainWindow },
             { tr },
@@ -92224,7 +92230,7 @@ function RK.Hub_Main(__up)
         task.spawn(RK.Combat_AutoBuyHakiRecipes)
         tabFarm:Section("Instinct / Observation")
         task.spawn(RK.Util_Task_47({
-            { ctx.solsticeParagraphText },
+            { ctx.realKidParagraphText },
             { tabFarm:AddParagraph({ Title = "Observation", Text = "Điểm né hiện tại: Đang tải..." }) },
         }))
         tabFarm:Toggle(normalizeControl("Toggle", {
@@ -92308,7 +92314,7 @@ function RK.Hub_Main(__up)
         ctx.targetCFrame_532 = ctx.env
         ctx.targetCFrame_532, ctx.targetCFrame_533 = ctx.targetCFrame_532.AddParagraph, ctx.targetCFrame_532
         ctx.targetCFrame_532 = ctx.targetCFrame_532(ctx.targetCFrame_533, { Title = "Elites Process", Text = "Đang tải tiến độ..." })
-        task.spawn(RK.Util_Task_53({ { ctx.solsticeParagraphText }, { ctx.targetCFrame_532 } }))
+        task.spawn(RK.Util_Task_53({ { ctx.realKidParagraphText }, { ctx.targetCFrame_532 } }))
         ctx.env:Toggle(normalizeControl("Toggle", {
             FarmFlags = { "FarmEliteHunt" },
             Text = "Auto Elite Quest",
@@ -92362,11 +92368,11 @@ function RK.Hub_Main(__up)
         ctx.targetCFrame_585 = mainWindow:AddTab({ Name = "PVP", Icon = "☠" })
         ctx.targetCFrame_585:Section("Combat / Aimbot")
         task.spawn(RK.Util_Task_29({
-            { ctx.solsticeParagraphText },
+            { ctx.realKidParagraphText },
             { ctx.targetCFrame_585:AddParagraph({ Title = "All Players On Server :", Text = "" }) },
         }))
         task.spawn(RK.Util_Task_7({
-            { ctx.solsticeParagraphText },
+            { ctx.realKidParagraphText },
             { ctx.targetCFrame_585:AddParagraph({ Title = "Aimbot Status :", Text = "" }) },
             { RK.Combat_AimCam },
         }))
@@ -92413,7 +92419,7 @@ function RK.Hub_Main(__up)
             Callback = RK.OnUI_SpectatePlayer,
         }))
         ctx.targetCFrame_544 = Instance.new("ScreenGui")
-        ctx.targetCFrame_544.Name = "SolsticePvPAimCircle"
+        ctx.targetCFrame_544.Name = "RealKidPvPAimCircle"
         ctx.targetCFrame_544.IgnoreGuiInset = true
         ctx.targetCFrame_544.ResetOnSpawn = false
         ctx.targetCFrame_544.DisplayOrder = 100
@@ -92678,7 +92684,7 @@ function RK.Hub_Main(__up)
             if _G.SlapDodgeState.SavedNamecall then
                 ctx.env = getrawmetatable(game)
                 ctx.selectedTeam = ctx.env.__namecall
-                if ctx.selectedTeam == getgenv().SolsticeOriginalNamecall then
+                if ctx.selectedTeam == getgenv().RealKidOriginalNamecall then
                     setreadonly(ctx.env, false)
                     ctx.targetCFrame_516 = _G.SlapDodgeState.SavedNamecall
                     ctx.env.__namecall = ctx.targetCFrame_516
@@ -92861,7 +92867,7 @@ function RK.Hub_Main(__up)
         ctx.env = ctx.selectedTeam
         tabQuestAndItem:Section("Skull Guitar and Misc")
         ctx.targetCFrame = { Title = "Skull Guitar Quests", Text = "" }
-        task.spawn(RK.Util_Task_25({ { ctx.solsticeParagraphText }, { tabQuestAndItem:AddParagraph(ctx.targetCFrame) } }))
+        task.spawn(RK.Util_Task_25({ { ctx.realKidParagraphText }, { tabQuestAndItem:AddParagraph(ctx.targetCFrame) } }))
         ctx.selectedTeam, ctx.jobId = tabQuestAndItem.Toggle, tabQuestAndItem
         ctx.createWindow = {}
         ctx.targetCFrame_517 = { "Auto_Soul_Guitar" }
@@ -92942,7 +92948,7 @@ function RK.Hub_Main(__up)
             task.spawn(RK.Util_Task_31({ { ctx.ref38 } }))
             tabQuestAndItem:Section("Cursed Dual Katana")
             ctx.cDKStatus = tabQuestAndItem:AddParagraph({ Title = "CDK Status", Text = "Đang kiểm tra..." })
-            ctx.targetCFrame_532 = RK.SwordQuest_AutoCDKFully(ctx.solsticeParagraphText)
+            ctx.targetCFrame_532 = RK.SwordQuest_AutoCDKFully(ctx.realKidParagraphText)
             ctx.cDKStatus.Refresh = ctx.targetCFrame_532
             state.state338[1] = nil
             state.state339[1] = 0
@@ -93006,7 +93012,7 @@ function RK.Hub_Main(__up)
                 { ctx.raceV4_42 },
                 { ctx.ref38 },
                 { ctx.raidCDKTS },
-                { ctx.solsticeParagraphText },
+                { ctx.realKidParagraphText },
                 { ctx.cDKStatus },
                 { ctx.ref342 },
                 { ctx.cDK },
@@ -93021,7 +93027,7 @@ function RK.Hub_Main(__up)
             ctx.targetCFrame = { Title = "Legendary Sword", Text = "Trạng Thái: Đang kiểm tra..." }
             ctx.selectedTeam = tabQuestAndItem:AddParagraph(ctx.targetCFrame)
             ctx.ref347 = ctx.selectedTeam
-            task.spawn(RK.Util_Task_42({ { ctx.solsticeParagraphText }, { ctx.ref347 } }))
+            task.spawn(RK.Util_Task_42({ { ctx.realKidParagraphText }, { ctx.ref347 } }))
             ctx.createWindow = {
                 Text = "Auto Buy Legendary Sword",
                 Default = false,
@@ -93288,7 +93294,7 @@ function RK.Hub_Main(__up)
         ctx.ref506 = ctx.selectedTeam
         ctx.selectedTeam:Section("Fruits / Raiding")
         task.spawn(RK.Util_Task_36({
-            { ctx.solsticeParagraphText },
+            { ctx.realKidParagraphText },
             { ctx.ref506:AddParagraph({ Title = "Check Fruit", Text = "Đang kiểm tra..." }) },
         }))
         ctx.selectedTeam = ctx.ref506
@@ -93299,7 +93305,7 @@ function RK.Hub_Main(__up)
         ctx.jobId = ctx.ref506
         ctx.jobId, ctx.targetCFrame = ctx.jobId.AddParagraph, ctx.jobId
         ctx.mirageStock = ctx.jobId(ctx.targetCFrame, { Title = "Mirage Stock", Text = "Đang tải dữ liệu từ Server..." })
-        ctx.placeID = RK.Fruit_GetFruits(ctx.mainHelper10, ctx.solsticeParagraphText)
+        ctx.placeID = RK.Fruit_GetFruits(ctx.mainHelper10, ctx.realKidParagraphText)
         ctx.ref360 = ctx.placeID
         ctx.placeID(ctx.normalStock, false)
         ctx.ref360(ctx.mirageStock, true)
@@ -93345,7 +93351,7 @@ function RK.Hub_Main(__up)
         ctx.targetCFrame_533(ctx.cakeLand, ctx.targetCFrame_542)
         ctx.ref506:Section("Raiding")
         task.spawn(RK.Util_Task_12({
-            { ctx.solsticeParagraphText },
+            { ctx.realKidParagraphText },
             { ctx.ref506:AddParagraph({ Title = "Raiding Status", Text = "" }) },
         }))
         DungeonTables = {}
@@ -93858,8 +93864,8 @@ function RK.Hub_Main(__up)
             if World3 then
                 ctx.fullMoonStatus = ctx.env:AddParagraph({ Title = "Full Moon Status", Text = "" })
                 ctx.mirageIslandStatus = ctx.env:AddParagraph({ Title = "Mirage Island Status", Text = "" })
-                task.spawn(RK.Util_Task_16({ { ctx.solsticeParagraphText }, { ctx.mirageIslandStatus } }))
-                task.spawn(RK.Raid_Lighting(ctx.solsticeParagraphText, ctx.fullMoonStatus))
+                task.spawn(RK.Util_Task_16({ { ctx.realKidParagraphText }, { ctx.mirageIslandStatus } }))
+                task.spawn(RK.Raid_Lighting(ctx.realKidParagraphText, ctx.fullMoonStatus))
                 ctx.env:Section("Mirage Island Features")
                 ctx.selectedTeam = ctx.env
                 ctx.selectedTeam, ctx.jobId = ctx.selectedTeam.Toggle, ctx.selectedTeam
@@ -93952,9 +93958,9 @@ function RK.Hub_Main(__up)
                 task.spawn(RK.Util_Task_2)
                 ctx.env:Section("Trials Quests / Misc V4")
                 ctx.raceV4Status = ctx.env:AddParagraph({ Title = "Race V4 Status", Text = "Checking..." })
-                task.spawn(RK.Util_Task_27({ { ctx.solsticeParagraphText }, { ctx.raceV4Status } }))
+                task.spawn(RK.Util_Task_27({ { ctx.realKidParagraphText }, { ctx.raceV4Status } }))
                 ctx.pullLeverStatus = ctx.env:AddParagraph({ Title = "Pull Lever Status", Text = "Đang kiểm tra..." })
-                task.spawn(RK.Util_Handler1508(ctx.solsticeParagraphText, ctx.pullLeverStatus))
+                task.spawn(RK.Util_Handler1508(ctx.realKidParagraphText, ctx.pullLeverStatus))
                 ctx.targetCFrame_581 = ctx.env
                 ctx.targetCFrame_581, ctx.targetCFrame_582 = ctx.targetCFrame_581.Toggle, ctx.targetCFrame_581
                 ctx.targetCFrame_584 = {}
@@ -94324,8 +94330,8 @@ function RK.Hub_Main(__up)
             if World3 then
                 ctx.fullMoonStatus = ctx.env:AddParagraph({ Title = "Full Moon Status", Text = "" })
                 ctx.mirageIslandStatus = ctx.env:AddParagraph({ Title = "Mirage Island Status", Text = "" })
-                task.spawn(RK.Util_Task_16({ { ctx.solsticeParagraphText }, { ctx.mirageIslandStatus } }))
-                task.spawn(RK.Raid_Lighting(ctx.solsticeParagraphText, ctx.fullMoonStatus))
+                task.spawn(RK.Util_Task_16({ { ctx.realKidParagraphText }, { ctx.mirageIslandStatus } }))
+                task.spawn(RK.Raid_Lighting(ctx.realKidParagraphText, ctx.fullMoonStatus))
                 ctx.env:Section("Mirage Island Features")
                 ctx.selectedTeam = ctx.env
                 ctx.selectedTeam, ctx.jobId = ctx.selectedTeam.Toggle, ctx.selectedTeam
@@ -94418,9 +94424,9 @@ function RK.Hub_Main(__up)
                 task.spawn(RK.Util_Task_2)
                 ctx.env:Section("Trials Quests / Misc V4")
                 ctx.raceV4Status = ctx.env:AddParagraph({ Title = "Race V4 Status", Text = "Checking..." })
-                task.spawn(RK.Util_Task_27({ { ctx.solsticeParagraphText }, { ctx.raceV4Status } }))
+                task.spawn(RK.Util_Task_27({ { ctx.realKidParagraphText }, { ctx.raceV4Status } }))
                 ctx.pullLeverStatus = ctx.env:AddParagraph({ Title = "Pull Lever Status", Text = "Đang kiểm tra..." })
-                task.spawn(RK.Util_Handler1508(ctx.solsticeParagraphText, ctx.pullLeverStatus))
+                task.spawn(RK.Util_Handler1508(ctx.realKidParagraphText, ctx.pullLeverStatus))
                 ctx.targetCFrame_581 = ctx.env
                 ctx.targetCFrame_581, ctx.targetCFrame_582 = ctx.targetCFrame_581.Toggle, ctx.targetCFrame_581
                 ctx.targetCFrame_584 = {}
@@ -95048,7 +95054,7 @@ function RK.Hub_Main(__up)
             ctx.autoCombatV2_675 = { Title = "Prehistoric Island Status", Text = "" }
             ctx.autoCombatV2 = ctx.autoCombatV2(ctx.sea1MiddleTown, ctx.autoCombatV2_675)
             ctx.ref459 = ctx.autoCombatV2
-            task.spawn(RK.SeaEvent_PrehistoricIsland_4(ctx.solsticeParagraphText, ctx.ref459))
+            task.spawn(RK.SeaEvent_PrehistoricIsland_4(ctx.realKidParagraphText, ctx.ref459))
             ctx.autoCombatV2 = ctx.selectedTeam
             ctx.autoCombatV2, ctx.sea1MiddleTown = ctx.autoCombatV2.Toggle, ctx.autoCombatV2
             ctx.buyDrago = {}
@@ -95484,7 +95490,7 @@ function RK.Hub_Main(__up)
             ctx.chooseSkillWeapon(ctx.part, ctx.jobID)
             task.spawn(RK.Util_AutoCraftEnchantScroll)
             ctx.spyStatus = ctx.env:AddParagraph({ Title = "Spy Status", Text = "" })
-            task.spawn(RK.Util_Task_3({ state.state471, state.discordWebhookURL, { ctx.solsticeParagraphText }, { ctx.spyStatus } }))
+            task.spawn(RK.Util_Task_3({ state.state471, state.discordWebhookURL, { ctx.realKidParagraphText }, { ctx.spyStatus } }))
             ctx.targetCFrame_532 = ctx.env
             ctx.targetCFrame_532, ctx.targetCFrame_533 = ctx.targetCFrame_532.Button, ctx.targetCFrame_532
             ctx.cakeLand = { Name = "Buy Fragments with Spy", Desc = "Hố lộ Npc", Callback = RK.OnBtn_BuyFragmentsWithSpy }
@@ -95494,7 +95500,7 @@ function RK.Hub_Main(__up)
             ctx.targetCFrame_539 = { Title = "FrozenDimension Status", Text = "" }
             ctx.targetCFrame_537 = ctx.targetCFrame_537(ctx.targetCFrame_538, ctx.targetCFrame_539)
             ctx.ref480 = ctx.targetCFrame_537
-            task.spawn(RK.Util_Handler4695({ { ctx.solsticeParagraphText }, { ctx.ref480 } }))
+            task.spawn(RK.Util_Handler4695({ { ctx.realKidParagraphText }, { ctx.ref480 } }))
             ctx.targetCFrame_537 = ctx.env
             ctx.targetCFrame_537, ctx.targetCFrame_538 = ctx.targetCFrame_537.Toggle, ctx.targetCFrame_537
             ctx.targetCFrame_540 = {}
@@ -95703,7 +95709,7 @@ function RK.Hub_Main(__up)
             ctx.buyDrago = { Title = "Kitsune Island Status", Text = "" }
             ctx.sea1MiddleTown = ctx.sea1MiddleTown(ctx.autoCombatV2_675, ctx.buyDrago)
             ctx.ref489 = ctx.sea1MiddleTown
-            task.spawn(RK.SeaEvent_KitsuneIsland_2(ctx.solsticeParagraphText, ctx.ref489))
+            task.spawn(RK.SeaEvent_KitsuneIsland_2(ctx.realKidParagraphText, ctx.ref489))
             ctx.sea1MiddleTown = ctx.env
             ctx.sea1MiddleTown, ctx.autoCombatV2_675 = ctx.sea1MiddleTown.Toggle, ctx.sea1MiddleTown
             ctx.toggle_677 = {}
@@ -96119,7 +96125,7 @@ end
 
 local function Hub_Entrypoint(...)
     local env = getgenv()
-    if env.SolsticeHubRunning == true or env.SolsticeHubRunning == game.JobId then
+    if env.RealKidHubRunning == true or env.RealKidHubRunning == game.JobId then
         print("[Solstice] Script is already running")
         return
     end
@@ -96128,7 +96134,7 @@ local function Hub_Entrypoint(...)
         runHub()
     end, debug.traceback)
     if not ok then
-        env.SolsticeHubRunning = nil
+        env.RealKidHubRunning = nil
         env.IsScriptLoading = false
         warn("[Solstice] LOI KHI TAI: " .. tostring(err))
     end
